@@ -1,7 +1,8 @@
+
 """Minimal CineSense proof of concept."""
 
 from pathlib import Path
-import sys
+import argparse
 
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -28,27 +29,108 @@ def load_movies() -> pd.DataFrame:
     return movies
 
 
-def recommend(title: str, limit: int = 5) -> pd.DataFrame:
-    """Return movies with metadata most similar to the selected title."""
+def recommend(
+    title: str,
+    limit: int = 5,
+    min_year: int = None,
+    max_year: int = None
+) -> pd.DataFrame:
+    """Recommend similar movies with optional release-year filtering."""
+
+    if min_year is not None and max_year is not None:
+        if min_year > max_year:
+            raise ValueError("Minimum year cannot exceed maximum year.")
+
     movies = load_movies()
-    title_matches = movies.index[movies["title"].str.casefold() == title.casefold()]
+
+    title_matches = movies.index[
+        movies["title"].str.casefold() == title.casefold()
+    ]
+
     if title_matches.empty:
         raise ValueError(f"Movie not found: {title}")
 
-    vectors = TfidfVectorizer(stop_words="english").fit_transform(movies["features"])
-    scores = cosine_similarity(vectors[title_matches[0]], vectors).flatten()
-    best_indices = scores.argsort()[::-1]
-    best_indices = [index for index in best_indices if index != title_matches[0]][:limit]
+    vectors = TfidfVectorizer(
+        stop_words="english"
+    ).fit_transform(movies["features"])
 
-    results = movies.loc[best_indices, ["title", "year", "genres"]].copy()
+    scores = cosine_similarity(
+        vectors[title_matches[0]], vectors
+    ).flatten()
+
+    # NEW: Filter eligible movies by release year.
+    years = pd.to_numeric(movies["year"], errors="coerce")
+
+    eligible_indices = []
+
+    for index in range(len(movies)):
+        if index == title_matches[0]:
+            continue
+
+        if scores[index] <= 0:
+            continue
+
+        year = years.iloc[index]
+
+        if min_year is not None or max_year is not None:
+            if pd.isna(year):
+                continue
+
+        if min_year is not None and year < min_year:
+            continue
+
+        if max_year is not None and year > max_year:
+            continue
+
+        eligible_indices.append(index)
+
+    # Rank only eligible movies, then select the top five.
+    best_indices = sorted(
+        eligible_indices,
+        key=lambda index: (-scores[index], index)
+    )[:limit]
+
+    results = movies.loc[
+        best_indices, ["title", "year", "genres"]
+    ].copy()
+
     results["similarity"] = scores[best_indices].round(3)
+
     return results.reset_index(drop=True)
 
 
 def main() -> None:
-    title = " ".join(sys.argv[1:]) if len(sys.argv) > 1 else "The Matrix"
-    print(f"\nCineSense recommendations for {title}:\n")
-    for number, movie in recommend(title).iterrows():
+    parser = argparse.ArgumentParser(
+        description="CineSense movie recommendations"
+    )
+
+    parser.add_argument(
+        "title",
+        nargs="?",
+        default="The Matrix"
+    )
+
+    parser.add_argument("--min-year", type=int)
+    parser.add_argument("--max-year", type=int)
+
+    args = parser.parse_args()
+
+    try:
+        results = recommend(
+            args.title,
+            min_year=args.min_year,
+            max_year=args.max_year
+        )
+    except ValueError as error:
+        parser.error(str(error))
+
+    print(f"\nCineSense recommendations for {args.title}:\n")
+
+    if results.empty:
+        print("No matching recommendations found.")
+        return
+
+    for number, movie in results.iterrows():
         print(
             f"{number + 1}. {movie['title']} ({movie['year']}) "
             f"- {movie['genres']} - score {movie['similarity']:.3f}"
