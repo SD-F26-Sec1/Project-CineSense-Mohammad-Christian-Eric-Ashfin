@@ -1,5 +1,7 @@
 # CineSense Proof of Concept
 
+**Live demo:** [Open CineSense](https://cinesensemovierecommender.streamlit.app/) — hosted from Mohammad’s personal CineSense repository.
+
 CineSense is a small content-based movie recommender for the CIS 3296 initial project proposal. This repository only proves that the planned tools work together; it is not the finished semester project.
 
 The program loads the included sample CSV with pandas, converts movie metadata into TF-IDF vectors with scikit-learn, and ranks similar movies with cosine similarity. A minimal Streamlit page demonstrates the planned interface.
