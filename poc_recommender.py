@@ -136,6 +136,12 @@ def main() -> None:
         print("No matching recommendations found.")
         return
 
+    if len(results) < 5:
+        print(
+            f"Only {len(results)} recommendation(s) found "
+            f"for {args.title}."
+        )
+
     for number, movie in results.iterrows():
         print(
             f"{number + 1}. {movie['title']} ({movie['year']}) "
