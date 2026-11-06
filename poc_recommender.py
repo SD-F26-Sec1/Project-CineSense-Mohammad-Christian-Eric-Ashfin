@@ -7,6 +7,7 @@ import argparse
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+from functools import lru_cache
 
 
 DATA_FILE = Path(__file__).parent / "data" / "movies_sample.csv"
@@ -28,6 +29,13 @@ def load_movies() -> pd.DataFrame:
     )
     return movies
 
+@lru_cache(maxsize=1)
+def load_model():
+    movies = load_movies()
+    vectors = TfidfVectorizer(
+        stop_words="english"
+    ).fit_transform(movies["features"])
+    return movies, vectors
 
 def recommend(
     title: str,
@@ -41,7 +49,8 @@ def recommend(
         if min_year > max_year:
             raise ValueError("Minimum year cannot exceed maximum year.")
 
-    movies = load_movies()
+
+    movies, vectors = load_model()
 
     title_matches = movies.index[
         movies["title"].str.casefold() == title.casefold()
@@ -50,9 +59,6 @@ def recommend(
     if title_matches.empty:
         raise ValueError(f"Movie not found: {title}")
 
-    vectors = TfidfVectorizer(
-        stop_words="english"
-    ).fit_transform(movies["features"])
 
     scores = cosine_similarity(
         vectors[title_matches[0]], vectors
