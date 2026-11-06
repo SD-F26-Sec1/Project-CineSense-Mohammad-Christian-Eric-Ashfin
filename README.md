@@ -1,14 +1,20 @@
-# CineSense Proof of Concept
+# CineSense
 
-**Live demo:** [Open CineSense](https://cinesensemovierecommender.streamlit.app/) — hosted from Mohammad’s personal CineSense repository.
+**Live demo:** [Open CineSense](https://cinesensemovierecommender.streamlit.app/) — hosted from Mohammad's personal CineSense repository.
 
-CineSense is a small content-based movie recommender for the CIS 3296 initial project proposal. This repository only proves that the planned tools work together; it is not the finished semester project.
+CineSense is a content-based movie recommender built for CIS 3296 Software Design. It combines each movie's genres, keywords, cast, director, and plot overview into a text profile, converts profiles to [TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf) vectors, and ranks similar movies using [cosine similarity](https://en.wikipedia.org/wiki/Cosine_similarity).
 
-The program loads the included sample CSV with pandas, converts movie metadata into TF-IDF vectors with scikit-learn, and ranks similar movies with cosine similarity. A minimal Streamlit page demonstrates the planned interface.
+A minimal Streamlit web interface and a command-line script let users select a movie and instantly see five similar films.
 
-## Installation
+## Features
 
-You need:
+- **Content-based recommendations** — ranks movies by shared genres, keywords, cast, director, and plot text using TF-IDF and cosine similarity.
+- **Release-year filtering** — narrow results to a specific year range.
+- **Accessible web interface** — keyboard-navigable controls, meaningful labels and headings, expandable result details, and readable layout at 200 % zoom.
+- **Clear error recovery** — friendly messages for missing data, unknown titles, empty results, and invalid filters instead of raw tracebacks.
+- **Command-line interface** — get recommendations directly from the terminal.
+
+## Requirements
 
 - Python 3.10 or newer (developed with CPython 3.13.5)
 - Windows 10/11, macOS, or Linux
@@ -51,7 +57,19 @@ When the environment is active, your prompt starts with `(.venv)`. The first ins
 
 Every time you open a new terminal, activate the environment again first (`source .venv/bin/activate` on macOS/Linux, `.\.venv\Scripts\Activate.ps1` on Windows).
 
-**Command-line recommender**
+### Web interface
+
+```bash
+python -m streamlit run app.py
+```
+
+Streamlit opens the page in your browser. Pick a movie from the dropdown and press **Get Recommendations** to see five similar films. Each result is shown in an expandable card with genres and a similarity score. Use the optional year-filter section to narrow results by release year.
+
+All controls — the movie selector, year filters, the recommendation button, and detail expanders — are reachable with **Tab** / **Shift+Tab** and operable with **Enter** or **Space**.
+
+Press **Ctrl+C** in the terminal to stop the server.
+
+### Command-line recommender
 
 ```bash
 python poc_recommender.py "The Matrix"
@@ -71,13 +89,17 @@ CineSense recommendations for The Matrix:
 
 The title must match a movie in `data/movies_sample.csv` exactly, ignoring capitalization (`"the matrix"` works, `"Matrix"` does not). Running the script with no title uses *The Matrix*.
 
-**Web interface**
+**Optional year filtering:**
 
 ```bash
-python -m streamlit run app.py
+python poc_recommender.py "Inception" --min-year 2010 --max-year 2020
 ```
 
-Streamlit opens the page in your browser. Pick a movie from the dropdown to see five recommendations. Press **Ctrl + C** in the terminal to stop the server.
+### Running tests
+
+```bash
+python -m pytest test_error_recovery.py -v
+```
 
 When you're done, run `deactivate` to leave the virtual environment.
 
@@ -89,16 +111,26 @@ When you're done, run `deactivate` to leave the virtual environment.
 | `ModuleNotFoundError: No module named 'pandas'` (or `sklearn`, `streamlit`) | The virtual environment is not active. Activate it, then run the command again. If it still fails, rerun `python -m pip install -r requirements.txt`. |
 | `streamlit: command not found` | Use `python -m streamlit run app.py` with the environment active. |
 | PowerShell: "running scripts is disabled on this system" | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, then activate again. |
-| `ValueError: Movie not found: ...` | The title isn't in the sample catalog. Check the spelling against the `title` column of `data/movies_sample.csv`. |
+| `Movie not found: ...` | The title isn't in the sample catalog. Check the spelling against the `title` column of `data/movies_sample.csv`. |
 | `FileNotFoundError` for `requirements.txt` | Your terminal isn't in the project folder. `cd` into it and try again. |
+| `Unable to load the movie catalog` in the web app | The data file is missing or malformed. Make sure `data/movies_sample.csv` exists and contains the expected columns. |
 
 ## Files
 
-- `poc_recommender.py` - core proof of concept
-- `app.py` - minimal Streamlit interface
-- `data/movies_sample.csv` - small demonstration catalog (30 movies)
-- `requirements.txt` - required libraries
+| File | Purpose |
+| --- | --- |
+| `poc_recommender.py` | Core recommendation engine with error recovery |
+| `app.py` | Accessible Streamlit web interface |
+| `test_error_recovery.py` | Tests for error handling and normal operation |
+| `data/movies_sample.csv` | Small demonstration catalog (30 movies) |
+| `requirements.txt` | Required Python libraries |
+| `docs/` | Project proposal, product vision, and feature backlog |
 
 The included CSV is a hand-written demonstration sample. The proposed full project will use a larger TMDB-derived dataset.
 
-Author: Mohammad Ahnaf Shahriar
+## Team
+
+- Mohammad Ahnaf Shahriar
+- Christian
+- Eric
+- Ashfin Rahman
