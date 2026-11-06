@@ -3,22 +3,23 @@
 
 from pathlib import Path
 import argparse
-import logging
+from functools import lru_cache
 
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-logger = logging.getLogger(__name__)
-
-DATA_FILE = Path(__file__).parent / "data" / "movies_sample.csv"
+DATA_DIR = Path(__file__).parent / "data"
+LARGE_CATALOG = DATA_DIR / "movies_tmdb.csv"
+SAMPLE_CATALOG = DATA_DIR / "movies_sample.csv"
+DATA_FILE = LARGE_CATALOG if LARGE_CATALOG.exists() else SAMPLE_CATALOG
 
 # ---------------------------------------------------------------------------
 # Custom exception hierarchy — gives the UI layer enough context to show
 # specific, actionable recovery messages (AC-1 and AC-2).
 # ---------------------------------------------------------------------------
 
-class CineSenseError(Exception):
+class CineSenseError(ValueError):
     """Base class for all CineSense application errors."""
 
 
@@ -109,10 +110,16 @@ def _validate_catalog(df: pd.DataFrame, source: str) -> pd.DataFrame:
         raise EmptyCatalogError(
             f"The catalog at {source} contains no rows with a usable title."
         )
-    return df
+    df = df.reset_index(drop=True)
+    if "movie_id" not in df.columns:
+        df["movie_id"] = [f"sample:{i}" for i in range(len(df))]
+    ids = df["movie_id"].str.strip()
+    if ids.eq("").any() or ids.duplicated().any():
+        raise InvalidSchemaError("The catalog contains missing or duplicate movie IDs.")
+    return df.assign(movie_id=ids)
 
 
-def load_movies(path: Path | None = None) -> pd.DataFrame:
+def _read_catalog(path: Path | None = None) -> pd.DataFrame:
     """Load and validate the movie catalog.
 
     Parameters
@@ -141,10 +148,12 @@ def load_movies(path: Path | None = None) -> pd.DataFrame:
         )
 
     try:
-        movies = pd.read_csv(source)
-    except Exception as exc:
+        movies = pd.read_csv(source, dtype=str)
+    except pd.errors.EmptyDataError as exc:
+        raise EmptyCatalogError("The movie catalog contains no rows.") from exc
+    except (OSError, UnicodeError, pd.errors.ParserError) as exc:
         raise CatalogNotFoundError(
-            f"Cannot read the movie catalog at {source}: {exc}"
+            "Cannot read the movie catalog. Check that it is a valid UTF-8 CSV."
         ) from exc
 
     movies = movies.fillna("")
@@ -174,55 +183,58 @@ def load_movies(path: Path | None = None) -> pd.DataFrame:
     return movies
 
 
+def _fit_vectors(movies: pd.DataFrame):
+    try:
+        return TfidfVectorizer(stop_words="english").fit_transform(movies["features"])
+    except ValueError as exc:
+        raise NoUsableFeaturesError("The catalog has no usable words to compare.") from exc
+
+
+@lru_cache(maxsize=1)
+def _catalog_and_vectors():
+    """Load the active catalog and build TF-IDF once per process."""
+    movies = _read_catalog()
+    return movies, _fit_vectors(movies)
+
+
+def load_movies(path: Path | None = None) -> pd.DataFrame:
+    """Return a copy of the active catalog, or validate an explicit CSV."""
+    if path is not None:
+        movies = _read_catalog(path)
+        _fit_vectors(movies)
+        return movies
+    return _catalog_and_vectors()[0].copy()
+
+
 def recommend(
-    title: str,
+    title: str | None = None,
     limit: int = 5,
-    min_year: int = None,
-    max_year: int = None
+    min_year: int | None = None,
+    max_year: int | None = None,
+    movie_id: str | None = None,
 ) -> pd.DataFrame:
-    """Recommend similar movies with optional release-year filtering.
-
-    Raises
-    ------
-    MissingSelectionError
-        If *title* is empty or ``None``.
-    MovieNotFoundError
-        If no catalog entry matches *title*.
-    NoEligibleResultsError
-        If filters remove every candidate.
-    CatalogError (subclass)
-        If the catalog cannot be loaded or is invalid.
-    ValueError
-        If *min_year* exceeds *max_year*.
-    """
-
-    # --- AC-2: missing selection ---
-    if not title or not title.strip():
+    """Rank similar movies by stable ID or title, with optional year filtering."""
+    selection = movie_id if movie_id is not None else title
+    if not selection or not selection.strip():
         raise MissingSelectionError(
             "No movie was selected. Please choose a movie from the catalog."
         )
 
-    if min_year is not None and max_year is not None:
-        if min_year > max_year:
-            raise ValueError("Minimum year cannot exceed maximum year.")
+    if min_year is not None and max_year is not None and min_year > max_year:
+        raise ValueError("Minimum year cannot exceed maximum year.")
 
-    movies = load_movies()
+    movies, vectors = _catalog_and_vectors()
+    if movie_id is not None:
+        matches = movies.index[movies["movie_id"] == movie_id]
+    else:
+        matches = movies.index[movies["title"].str.casefold() == selection.casefold()]
+    if matches.empty:
+        raise MovieNotFoundError(selection)
+    if len(matches) > 1:
+        raise ValueError(f"More than one movie is titled {title!r}; select its movie ID.")
 
-    # --- AC-2: unknown movie ID / title ---
-    title_matches = movies.index[
-        movies["title"].str.casefold() == title.casefold()
-    ]
-
-    if title_matches.empty:
-        raise MovieNotFoundError(title)
-
-    vectors = TfidfVectorizer(
-        stop_words="english"
-    ).fit_transform(movies["features"])
-
-    scores = cosine_similarity(
-        vectors[title_matches[0]], vectors
-    ).flatten()
+    selected_index = matches[0]
+    scores = cosine_similarity(vectors[selected_index], vectors).flatten()
 
     # Filter eligible movies by release year.
     years = pd.to_numeric(movies["year"], errors="coerce")
@@ -231,7 +243,7 @@ def recommend(
     eligible_indices = []
 
     for index in range(len(movies)):
-        if index == title_matches[0]:
+        if index == selected_index:
             continue
 
         if scores[index] <= 0:
@@ -292,9 +304,6 @@ def main() -> None:
             min_year=args.min_year,
             max_year=args.max_year
         )
-    except CineSenseError as error:
-        # AC-1 / AC-2: readable message, no traceback.
-        parser.error(str(error))
     except ValueError as error:
         parser.error(str(error))
 

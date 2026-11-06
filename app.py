@@ -16,6 +16,8 @@ AC-5  Meaningful labels, headings, text-based scores, and a layout that
 import streamlit as st
 
 from poc_recommender import (
+    DATA_FILE,
+    LARGE_CATALOG,
     CatalogError,
     CineSenseError,
     MissingSelectionError,
@@ -38,11 +40,10 @@ st.markdown(
 # ── Load catalog with AC-1 error recovery ────────────────────────────
 try:
     movies = load_movies()
-except CatalogError as exc:
+except CatalogError:
     # AC-1: readable recovery message; no traceback shown to user.
     st.error(
         "**Unable to load the movie catalog.**\n\n"
-        f"{exc}\n\n"
         "Please make sure the data file is present and correctly formatted, "
         "then reload this page."
     )
@@ -51,9 +52,20 @@ except CatalogError as exc:
 # ── AC-5: labeled input / AC-4: keyboard-accessible selectbox ────────
 st.subheader("Select a Movie", anchor="select-movie")
 
-title = st.selectbox(
+using_tmdb = DATA_FILE == LARGE_CATALOG
+catalog_name = "TMDB 5000" if using_tmdb else "sample catalog"
+st.caption(f"Catalog: {len(movies):,} movies ({catalog_name}).")
+if using_tmdb:
+    st.caption("Data from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.")
+
+labels = {
+    row.movie_id: f"{row.title} ({row.year or 'year unknown'})"
+    for row in movies.itertuples()
+}
+movie_id = st.selectbox(
     "Movie title",
-    options=movies["title"].tolist(),
+    options=list(labels),
+    format_func=labels.get,
     index=None,
     placeholder="Start typing or browse to select a movie…",
     help="Pick the movie you want recommendations for.",
@@ -89,7 +101,7 @@ get_recs = st.button("Get Recommendations", type="primary")
 # never displayed alongside or after a new error message.
 if get_recs:
     # AC-2: missing selection
-    if title is None:
+    if movie_id is None:
         st.warning(
             "**No movie selected.** "
             "Please choose a movie from the dropdown above, "
@@ -103,7 +115,7 @@ if get_recs:
 
     try:
         results = recommend(
-            title,
+            movie_id=movie_id,
             min_year=int(min_year) if min_year is not None else None,
             max_year=int(max_year) if max_year is not None else None,
         )
@@ -145,7 +157,7 @@ if get_recs:
     result_count = len(results)
     st.markdown(
         f"Showing **{result_count}** recommendation{'s' if result_count != 1 else ''} "
-        f"based on **{title}**:"
+        f"based on **{labels[movie_id]}**:"
     )
 
     for rank, (_, movie) in enumerate(results.iterrows(), start=1):
@@ -192,7 +204,7 @@ with st.expander("ℹ️ About CineSense", expanded=False):
         "Higher scores mean more overlapping text features — not a "
         "prediction of personal enjoyment.\n\n"
         "**Dataset:**  \n"
-        f"Currently using a hand-written sample catalog of "
+        f"Currently using the {catalog_name} with "
         f"**{len(movies)}** movies included in the repository. "
         "No API key, external download, or personal viewing history "
         "is used.\n\n"

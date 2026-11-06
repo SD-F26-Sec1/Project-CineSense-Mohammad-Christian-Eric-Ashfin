@@ -1,24 +1,18 @@
-# CineSense
+# CineSense Proof of Concept
 
-**Live demo:** [Open CineSense](https://cinesensemovierecommender.streamlit.app/) — hosted from Mohammad's personal CineSense repository.
+**Live demo:** [Open CineSense](https://cinesensemovierecommender.streamlit.app/) — hosted from Mohammad’s personal CineSense repository. It will show the larger catalog only after that deployment is updated with this Sprint 1 code.
 
-CineSense is a content-based movie recommender built for CIS 3296 Software Design. It combines each movie's genres, keywords, cast, director, and plot overview into a text profile, converts profiles to [TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf) vectors, and ranks similar movies using [cosine similarity](https://en.wikipedia.org/wiki/Cosine_similarity).
+CineSense is a content-based movie recommender for the CIS 3296 course project. This Sprint 1 version includes a larger movie catalog but is not the finished semester project.
 
-A minimal Streamlit web interface and a command-line script let users select a movie and instantly see five similar films.
+The program loads the included TMDB 5000 catalog with pandas, combines each movie's genres, keywords, cast, director, and plot overview into text, converts that text into TF-IDF vectors with scikit-learn, and ranks similar movies with cosine similarity. The original 30-movie sample remains a fallback if the larger CSV is absent.
 
-## Features
+## Installation
 
-- **Content-based recommendations** — ranks movies by shared genres, keywords, cast, director, and plot text using TF-IDF and cosine similarity.
-- **Release-year filtering** — narrow results to a specific year range.
-- **Accessible web interface** — keyboard-navigable controls, meaningful labels and headings, expandable result details, and readable layout at 200 % zoom.
-- **Clear error recovery** — friendly messages for missing data, unknown titles, empty results, and invalid filters instead of raw tracebacks.
-- **Command-line interface** — get recommendations directly from the terminal.
-
-## Requirements
+You need:
 
 - Python 3.10 or newer (developed with CPython 3.13.5)
 - Windows 10/11, macOS, or Linux
-- Internet access for the first `pip install` only. The sample data is included, so no API key or download is needed.
+- Internet access for the first `pip install` only. The data is included, so no API key or dataset download is needed to run the app.
 
 Check your Python version first:
 
@@ -57,19 +51,7 @@ When the environment is active, your prompt starts with `(.venv)`. The first ins
 
 Every time you open a new terminal, activate the environment again first (`source .venv/bin/activate` on macOS/Linux, `.\.venv\Scripts\Activate.ps1` on Windows).
 
-### Web interface
-
-```bash
-python -m streamlit run app.py
-```
-
-Streamlit opens the page in your browser. Pick a movie from the dropdown and press **Get Recommendations** to see five similar films. Each result is shown in an expandable card with genres and a similarity score. Use the optional year-filter section to narrow results by release year.
-
-All controls — the movie selector, year filters, the recommendation button, and detail expanders — are reachable with **Tab** / **Shift+Tab** and operable with **Enter** or **Space**.
-
-Press **Ctrl+C** in the terminal to stop the server.
-
-### Command-line recommender
+**Command-line recommender**
 
 ```bash
 python poc_recommender.py "The Matrix"
@@ -80,28 +62,32 @@ Expected output:
 ```
 CineSense recommendations for The Matrix:
 
-1. John Wick (2014) - Action|Thriller|Crime - score 0.101
-2. Mad Max Fury Road (2015) - Action|Adventure|Science Fiction - score 0.096
-3. Ex Machina (2014) - Science Fiction|Drama|Thriller - score 0.091
-4. Memento (2000) - Mystery|Thriller|Crime - score 0.086
-5. Blade Runner 2049 (2017) - Science Fiction|Drama|Mystery - score 0.071
+1. The Matrix Revolutions (2003) - Adventure|Action|Thriller|Science Fiction - score 0.494
+2. The Matrix Reloaded (2003) - Adventure|Action|Thriller|Science Fiction - score 0.378
+3. Jupiter Ascending (2015) - Science Fiction|Fantasy|Action|Adventure - score 0.216
+4. Cloud Atlas (2012) - Drama|Science Fiction - score 0.203
+5. Speed Racer (2008) - Action|Family|Science Fiction - score 0.177
 ```
 
-The title must match a movie in `data/movies_sample.csv` exactly, ignoring capitalization (`"the matrix"` works, `"Matrix"` does not). Running the script with no title uses *The Matrix*.
+The title must match a movie in the active catalog exactly, ignoring capitalization (`"the matrix"` works, `"Matrix"` does not). Running the script with no title uses *The Matrix*. The web interface selects movies by stable movie ID, so films with the same title are distinct.
 
-**Optional year filtering:**
+**Web interface**
 
 ```bash
-python poc_recommender.py "Inception" --min-year 2010 --max-year 2020
+python -m streamlit run app.py
 ```
 
-### Running tests
-
-```bash
-python -m pytest test_error_recovery.py -v
-```
+Streamlit opens the page in your browser. It shows the active dataset and movie count. Pick a movie, optionally set a release year range, then select **Get Recommendations**. Press **Ctrl + C** in the terminal to stop the server.
 
 When you're done, run `deactivate` to leave the virtual environment.
+
+## Tests
+
+With pytest installed, run the error recovery tests:
+
+```bash
+python -m pytest test_error_recovery.py -q
+```
 
 ## Troubleshooting
 
@@ -111,26 +97,19 @@ When you're done, run `deactivate` to leave the virtual environment.
 | `ModuleNotFoundError: No module named 'pandas'` (or `sklearn`, `streamlit`) | The virtual environment is not active. Activate it, then run the command again. If it still fails, rerun `python -m pip install -r requirements.txt`. |
 | `streamlit: command not found` | Use `python -m streamlit run app.py` with the environment active. |
 | PowerShell: "running scripts is disabled on this system" | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, then activate again. |
-| `Movie not found: ...` | The title isn't in the sample catalog. Check the spelling against the `title` column of `data/movies_sample.csv`. |
+| `ValueError: Movie not found: ...` | The title isn't in the active catalog. Check the spelling against the `title` column of `data/movies_tmdb.csv` (or the sample CSV if the larger file is absent). |
 | `FileNotFoundError` for `requirements.txt` | Your terminal isn't in the project folder. `cd` into it and try again. |
-| `Unable to load the movie catalog` in the web app | The data file is missing or malformed. Make sure `data/movies_sample.csv` exists and contains the expected columns. |
 
 ## Files
 
-| File | Purpose |
-| --- | --- |
-| `poc_recommender.py` | Core recommendation engine with error recovery |
-| `app.py` | Accessible Streamlit web interface |
-| `test_error_recovery.py` | Tests for error handling and normal operation |
-| `data/movies_sample.csv` | Small demonstration catalog (30 movies) |
-| `requirements.txt` | Required Python libraries |
-| `docs/` | Project proposal, product vision, and feature backlog |
+- `poc_recommender.py` - core proof of concept
+- `app.py` - minimal Streamlit interface
+- `data/movies_tmdb.csv` - larger catalog with 4,803 movies and plot overviews
+- `data/movies_sample.csv` - small demonstration catalog (30 movies)
+- `scripts/build_tmdb_catalog.py` - reproducibly converts the source ZIP to the included catalog
+- `docs/data_source.md` - source, attribution, and data limitations
+- `requirements.txt` - required libraries
 
-The included CSV is a hand-written demonstration sample. The proposed full project will use a larger TMDB-derived dataset.
+The included TMDB data is a historical snapshot, not a live API feed. See [data source notes](docs/data_source.md) before redistributing or expanding it.
 
-## Team
-
-- Mohammad Ahnaf Shahriar
-- Christian
-- Eric
-- Ashfin Rahman
+Author: Mohammad Ahnaf Shahriar
