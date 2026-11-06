@@ -1,39 +1,115 @@
 # CineSense Proof of Concept
 
-CineSense is a small content-based movie recommender for the CIS 3296 initial project proposal. This repository only proves that the planned tools work together; it is not the finished semester project.
+**Live demo:** [Open CineSense](https://cinesensemovierecommender.streamlit.app/) — hosted from Mohammad’s personal CineSense repository. It will show the larger catalog only after that deployment is updated with this Sprint 1 code.
 
-The program loads the included sample CSV with pandas, converts movie metadata into TF-IDF vectors with scikit-learn, and ranks similar movies with cosine similarity. A minimal Streamlit page demonstrates the planned interface.
+CineSense is a content-based movie recommender for the CIS 3296 course project. This Sprint 1 version includes a larger movie catalog but is not the finished semester project.
 
-## Environment
+The program loads the included TMDB 5000 catalog with pandas, combines each movie's genres, keywords, cast, director, and plot overview into text, converts that text into TF-IDF vectors with scikit-learn, and ranks similar movies with cosine similarity. The original 30-movie sample remains a fallback if the larger CSV is absent.
 
-- 64-bit Windows 10 or Windows 11
-- CPython 3.10 or newer
-- Developed and tested with CPython 3.13.5
+## Installation
+
+You need:
+
+- Python 3.10 or newer (developed with CPython 3.13.5)
+- Windows 10/11, macOS, or Linux
+- Internet access for the first `pip install` only. The data is included, so no API key or dataset download is needed to run the app.
+
+Check your Python version first:
+
+| OS | Command |
+| --- | --- |
+| Windows | `py --version` |
+| macOS / Linux | `python3 --version` |
+
+If Python is missing, install it from [python.org](https://www.python.org/downloads/). On macOS you can also use Homebrew: `brew install python`.
+
+## Build (one time)
+
+CineSense is plain Python, so there is no compile step. "Building" means creating a virtual environment and installing the libraries.
+
+Open a terminal **in the project folder** (the folder that contains `requirements.txt`).
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+**Windows (PowerShell)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+When the environment is active, your prompt starts with `(.venv)`. The first install can take a few minutes.
 
 ## Run
 
-Open PowerShell in this folder:
+Every time you open a new terminal, activate the environment again first (`source .venv/bin/activate` on macOS/Linux, `.\.venv\Scripts\Activate.ps1` on Windows).
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+**Command-line recommender**
+
+```bash
 python poc_recommender.py "The Matrix"
 ```
 
-To open the small web interface:
+Expected output:
 
-```powershell
-streamlit run app.py
+```
+CineSense recommendations for The Matrix:
+
+1. The Matrix Revolutions (2003) - Adventure|Action|Thriller|Science Fiction - score 0.494
+2. The Matrix Reloaded (2003) - Adventure|Action|Thriller|Science Fiction - score 0.378
+3. Jupiter Ascending (2015) - Science Fiction|Fantasy|Action|Adventure - score 0.216
+4. Cloud Atlas (2012) - Drama|Science Fiction - score 0.203
+5. Speed Racer (2008) - Action|Family|Science Fiction - score 0.177
 ```
 
-The included CSV is a hand-written demonstration sample, so the POC runs without an API key or external download. The proposed full project will use a larger TMDB-derived dataset.
+The title must match a movie in the active catalog exactly, ignoring capitalization (`"the matrix"` works, `"Matrix"` does not). Running the script with no title uses *The Matrix*. The web interface selects movies by stable movie ID, so films with the same title are distinct.
+
+**Web interface**
+
+```bash
+python -m streamlit run app.py
+```
+
+Streamlit opens the page in your browser. It shows the active dataset and movie count. Pick a movie, optionally set a release year range, then select **Get Recommendations**. Press **Ctrl + C** in the terminal to stop the server.
+
+When you're done, run `deactivate` to leave the virtual environment.
+
+## Tests
+
+With pytest installed, run the error recovery tests:
+
+```bash
+python -m pytest test_error_recovery.py -q
+```
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| `python3: command not found` (macOS/Linux) or `py` not recognized (Windows) | Python is not installed or not on your PATH. Install it as described under Requirements. |
+| `ModuleNotFoundError: No module named 'pandas'` (or `sklearn`, `streamlit`) | The virtual environment is not active. Activate it, then run the command again. If it still fails, rerun `python -m pip install -r requirements.txt`. |
+| `streamlit: command not found` | Use `python -m streamlit run app.py` with the environment active. |
+| PowerShell: "running scripts is disabled on this system" | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, then activate again. |
+| `ValueError: Movie not found: ...` | The title isn't in the active catalog. Check the spelling against the `title` column of `data/movies_tmdb.csv` (or the sample CSV if the larger file is absent). |
+| `FileNotFoundError` for `requirements.txt` | Your terminal isn't in the project folder. `cd` into it and try again. |
 
 ## Files
 
 - `poc_recommender.py` - core proof of concept
 - `app.py` - minimal Streamlit interface
-- `data/movies_sample.csv` - small demonstration catalog
+- `data/movies_tmdb.csv` - larger catalog with 4,803 movies and plot overviews
+- `data/movies_sample.csv` - small demonstration catalog (30 movies)
+- `scripts/build_tmdb_catalog.py` - reproducibly converts the source ZIP to the included catalog
+- `docs/data_source.md` - source, attribution, and data limitations
 - `requirements.txt` - required libraries
+
+The included TMDB data is a historical snapshot, not a live API feed. See [data source notes](docs/data_source.md) before redistributing or expanding it.
 
 Author: Mohammad Ahnaf Shahriar
