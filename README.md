@@ -77,9 +77,17 @@ The title must match a movie in the active catalog exactly, ignoring capitalizat
 python -m streamlit run app.py
 ```
 
-Streamlit opens the page in your browser. It shows the active dataset and movie count. Pick a movie from the dropdown to see five recommendations. Press **Ctrl + C** in the terminal to stop the server.
+Streamlit opens the page in your browser. It shows the active dataset and movie count. Pick a movie, optionally set a release year range, then select **Get Recommendations**. Press **Ctrl + C** in the terminal to stop the server.
 
 When you're done, run `deactivate` to leave the virtual environment.
+
+## Tests
+
+With pytest installed, run the error recovery tests:
+
+```bash
+python -m pytest test_error_recovery.py -q
+```
 
 ## Troubleshooting
 
