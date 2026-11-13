@@ -12,7 +12,7 @@ You need:
 
 - Python 3.10 or newer (developed with CPython 3.13.5)
 - Windows 10/11, macOS, or Linux
-- Internet access for the first `pip install` only. The data is included, so no API key or dataset download is needed to run the app.
+- Internet access to install dependencies and optionally download the Kaggle catalog. The included catalogs run without an API key or a separate dataset download.
 
 Check your Python version first:
 
@@ -46,6 +46,18 @@ python -m pip install -r requirements.txt
 ```
 
 When the environment is active, your prompt starts with `(.venv)`. The first install can take a few minutes.
+
+## Use the larger Kaggle catalog
+
+Download the ZIP from [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies). From the project folder, run:
+
+```bash
+python scripts/import_kaggle_catalog.py path/to/tmdb-movies-dataset.zip
+```
+
+Restart CineSense after importing. It automatically prefers the generated `data/movies_tmdb_kaggle.csv.gz`. Without it, the app uses the included TMDB 5000 CSV or the original sample. The generated file is local and excluded from Git. Repeat the same import to replace it with a newer download.
+
+The Kaggle catalog uses genres, keywords, and plot overviews. It has no cast or director columns. The first recommendation in a process may take longer while CineSense builds the TF-IDF index. In the browser, type part of a title before selecting a match. For an unambiguous CLI example, run `python poc_recommender.py --movie-id tmdb:603`.
 
 ## Run
 
