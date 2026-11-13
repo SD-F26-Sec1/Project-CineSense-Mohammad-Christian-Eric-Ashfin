@@ -4,6 +4,7 @@
 from pathlib import Path
 import argparse
 from functools import lru_cache
+from random import seed
 
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -206,6 +207,19 @@ def load_movies(path: Path | None = None) -> pd.DataFrame:
     return _catalog_and_vectors()[0].copy()
 
 
+def shared_attributes(seed, other) -> dict:
+    """Return the genres, keywords, cast, and director two movies have in common."""
+    shared = {}
+    for field in ["genres", "keywords", "cast"]:
+        seed_values = set(seed[field].split("|")) - {""}
+        other_values = set(other[field].split("|")) - {""}
+        common = seed_values.intersection(other_values)
+        if common:
+            shared[field] = sorted(common)
+    if seed["director"] and seed["director"] == other["director"]:
+        shared["director"] = seed["director"]
+    return shared
+
 def recommend(
     title: str | None = None,
     limit: int = 5,
@@ -274,7 +288,7 @@ def recommend(
     )[:limit]
 
     results = movies.loc[
-        best_indices, ["title", "year", "genres"]
+        best_indices, ["title", "year", "genres", "movie_id", "keywords", "cast", "director", "overview"]
     ].copy()
 
     results["similarity"] = scores[best_indices].round(3)

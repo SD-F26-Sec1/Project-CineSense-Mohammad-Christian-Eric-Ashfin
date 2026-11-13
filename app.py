@@ -25,6 +25,7 @@ from poc_recommender import (
     NoEligibleResultsError,
     load_movies,
     recommend,
+    shared_attributes,
 )
 
 # ── Page configuration ────────────────────────────────────────────────
@@ -160,6 +161,9 @@ if get_recs:
         f"based on **{labels[movie_id]}**:"
     )
 
+    seed = movies[movies["movie_id"] == movie_id].iloc[0]
+    field_names = {"genres": "Genres", "keywords": "Keywords",
+                      "cast": "Cast", "director": "Director"}
     for rank, (_, movie) in enumerate(results.iterrows(), start=1):
         genres_display = movie["genres"].replace("|", ", ")
         score_pct = f"{movie['similarity'] * 100:.1f}"
@@ -176,6 +180,21 @@ if get_recs:
                 f"**Similarity score:** {movie['similarity']:.3f} "
                 f"({score_pct} %)"
             )
+            st.markdown(f"**Overview:** {movie['overview'] or 'No overview available.'}")
+            st.markdown(
+                f"**Director:** {movie['director'] or 'Unknown'}  \n"
+                f"**Cast:** {movie['cast'].replace('|', ', ') or 'Unknown'}  \n"
+            )
+
+            shared = shared_attributes(seed, movie)
+            if shared:
+                parts = []
+                for field, values in shared.items():
+                    text = values if isinstance(values, str) else ", ".join(values)
+                    parts.append(f"**{field_names[field]} in common:** {text}")
+                st.markdown("**Shared attributes with your selected movie:**  \n" + "  \n".join(parts))
+            else:
+                st.markdown("**Why it matched:** overall content similarity, but no specific genres, keywords, cast, or director in common.")
             st.caption(
                 "Similarity is based on shared genres, keywords, cast, "
                 "director, and plot text — it is not a quality rating or "
