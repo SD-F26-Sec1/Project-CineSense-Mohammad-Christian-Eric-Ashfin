@@ -113,6 +113,16 @@ class TestSelectionRecovery:
         assert "different movie" in str(exc)
         assert "year filter" not in str(exc)
 
+    @pytest.mark.parametrize("year_bounds", [{}, {"min_year": 2000, "max_year": 2020}])
+    def test_unmatched_genre_has_actionable_active_filter_guidance(self, year_bounds):
+        with pytest.raises(NoEligibleResultsError) as caught:
+            recommend("The Matrix", genres=["Not a real genre"], **year_bounds)
+        exc = caught.value
+        assert exc.has_genre_filter
+        assert exc.has_year_filter == bool(year_bounds)
+        assert "removing or changing the genre filter" in str(exc)
+        assert ("year filter" in str(exc)) == bool(year_bounds)
+
 
 # ── Normal operation still works ──────────────────────────────────────
 
