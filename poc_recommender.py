@@ -304,13 +304,14 @@ def main() -> None:
     parser.add_argument("--max-year", type=int)
 
     args = parser.parse_args()
+    title = args.title or ("The Matrix" if args.movie_id is None else None)
 
     try:
         results = recommend(
             title,
             min_year=args.min_year,
             max_year=args.max_year,
-            movie_id=movie_id,
+            movie_id=args.movie_id,
         )
     except ValueError as error:
         parser.error(str(error))
@@ -324,7 +325,7 @@ def main() -> None:
     if len(results) < 5:
         print(
             f"Only {len(results)} recommendation(s) found "
-            f"for {args.title}."
+            f"for {args.movie_id or title}."
         )
 
     for number, movie in results.iterrows():
