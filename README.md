@@ -83,13 +83,21 @@ CineSense recommendations for The Matrix:
 
 The title must match a movie in the active catalog exactly, ignoring capitalization (`"the matrix"` works, `"Matrix"` does not). Running the script with no title uses *The Matrix*. The web interface selects movies by stable movie ID, so films with the same title are distinct.
 
+Optionally filter by any selected genre and an inclusive release-year range:
+
+```bash
+python poc_recommender.py "The Matrix" --genre Action --genre "Science Fiction" --min-year 2000 --max-year 2020
+```
+
+Genre matching ignores capitalization. Repeat `--genre` to match any of the selected genres; omit it to include all genres. Filters apply before choosing the top five, using the same catalog similarity scores.
+
 **Web interface**
 
 ```bash
 python -m streamlit run app.py
 ```
 
-Streamlit opens the page in your browser. It shows the active dataset and movie count. Pick a movie, optionally set a release year range, then select **Get Recommendations**. Press **Ctrl + C** in the terminal to stop the server.
+Streamlit opens the page in your browser. It shows the active dataset and movie count. Pick a movie, optionally select genres and a release year range under **Filter recommendations**, then select **Get Recommendations**. Clear the genre selection to include all genres. Press **Ctrl + C** in the terminal to stop the server.
 
 When you're done, run `deactivate` to leave the virtual environment.
 
@@ -98,7 +106,7 @@ When you're done, run `deactivate` to leave the virtual environment.
 With pytest installed, run the error recovery tests:
 
 ```bash
-python -m pytest test_error_recovery.py -q
+python -m pytest -q
 ```
 
 ## Troubleshooting

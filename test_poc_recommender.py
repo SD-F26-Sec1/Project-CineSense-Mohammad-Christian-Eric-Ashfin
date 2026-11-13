@@ -5,11 +5,38 @@ from pathlib import Path
 from unittest.mock import patch
 
 import poc_recommender
-from poc_recommender import _catalog_and_vectors, recommend, NoEligibleResultsError
+from poc_recommender import _catalog_and_vectors, available_genres, recommend, NoEligibleResultsError
 
 COLUMNS = ["title", "year", "genres", "keywords", "cast", "director", "overview"]
 
 class RecommendTests(unittest.TestCase):
+    def test_available_genres_are_sorted_unique_and_nonempty(self):
+        genres = available_genres()
+        self.assertTrue(genres)
+        self.assertEqual(genres, sorted(set(genres)))
+        self.assertTrue(all(genres))
+
+    def test_action_filter(self):
+        results = recommend("The Matrix", genres=["Action"])
+        self.assertGreater(len(results), 0)
+        self.assertTrue(all("Action" in value.split("|") for value in results["genres"]))
+
+    def test_empty_genre_list_does_not_filter(self):
+        self.assertTrue(recommend("The Matrix", genres=[]).equals(recommend("The Matrix")))
+
+    def test_genre_filter_is_case_insensitive(self):
+        self.assertTrue(recommend("The Matrix", genres=["aCtIoN"]).equals(
+            recommend("The Matrix", genres=["Action"])
+        ))
+
+    def test_filter_preserves_scores_and_ranking_before_limit(self):
+        all_results = recommend("The Matrix", limit=10000)
+        expected = all_results[all_results["genres"].str.split("|").map(
+            lambda genres: "Drama" in genres
+        )].head(5).reset_index(drop=True)
+        self.assertEqual(len(expected), 5)
+        self.assertTrue(recommend("The Matrix", genres=["Drama"]).equals(expected))
+
     def test_returns_five_results_by_default(self):
         results = recommend("The Matrix")
         self.assertEqual(len(results), 5)
@@ -75,6 +102,36 @@ class EdgeCaseTests(unittest.TestCase):
         results = recommend("Seed")
         self.assertEqual(results["title"].tolist(), ["Twin A", "Twin B"])
 
+    def test_available_genres_strips_whitespace_and_empty_items(self):
+        self.use_catalog([
+            ["Seed", "2000", " Action |Drama|| ", "robot", "", "", ""],
+            ["Other", "2001", "Drama|Comedy|Action", "robot", "", "", ""],
+        ])
+        self.assertEqual(available_genres(), ["Action", "Comedy", "Drama"])
+
+    def test_genres_match_any_selected_genre_with_inclusive_year_bounds(self):
+        self.use_catalog([
+            ["Seed", "2000", "Action|Comedy", "robot", "", "", ""],
+            ["Action only", "2001", " Action ", "robot", "", "", ""],
+            ["Comedy only", "2002", "Comedy", "robot", "", "", ""],
+            ["Both", "2003", "Action|Comedy", "robot", "", "", ""],
+            ["Wrong genre", "2002", "Drama", "robot", "", "", ""],
+            ["Unknown year", "", "Action", "robot", "", "", ""],
+            ["Partial genre", "2002", "Actionable", "robot", "", "", ""],
+        ])
+        results = recommend("Seed", limit=10, genres=["Action", "Comedy"])
+        self.assertEqual(set(results["title"]), {"Action only", "Comedy only", "Both", "Unknown year"})
+        results = recommend("Seed", genres=["Action", "Comedy"], min_year=2001, max_year=2002)
+        self.assertEqual(set(results["title"]), {"Action only", "Comedy only"})
+
+    def test_genre_match_still_requires_positive_similarity(self):
+        self.use_catalog([
+            ["Seed", "2000", "Western", "cowboy", "", "", ""],
+            ["Other", "2001", "Action", "robot", "", "", ""],
+        ])
+        with self.assertRaises(NoEligibleResultsError):
+            recommend("Seed", genres=["Action"])
+
     def test_small_catalog_returns_fewer_than_five(self):
         self.use_catalog([
             ["Seed",  "2000", "Space", "robot", "", "", "robot"],
@@ -90,6 +147,24 @@ class EdgeCaseTests(unittest.TestCase):
         ])
         with self.assertRaises(NoEligibleResultsError):
             recommend("Seed")
+
+
+class CliTests(unittest.TestCase):
+    def test_cli_defaults_and_repeatable_genres(self):
+        cases = [
+            ([], "The Matrix", None, None),
+            (["Inception"], "Inception", None, None),
+            (["--movie-id", "tmdb:603"], None, "tmdb:603", None),
+            (["--genre", "Action", "--genre", "Science Fiction"],
+             "The Matrix", None, ["Action", "Science Fiction"]),
+        ]
+        for arguments, title, movie_id, genres in cases:
+            with self.subTest(arguments=arguments), patch("sys.argv", ["poc_recommender.py", *arguments]), \
+                    patch.object(poc_recommender, "recommend") as mocked, patch("builtins.print"):
+                poc_recommender.main()
+                mocked.assert_called_once_with(
+                    title=title, movie_id=movie_id, min_year=None, max_year=None, genres=genres
+                )
 
 
 if __name__ == "__main__":

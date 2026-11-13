@@ -24,6 +24,7 @@ from poc_recommender import (
     MissingSelectionError,
     MovieNotFoundError,
     NoEligibleResultsError,
+    available_genres,
     load_movies,
     recommend,
     shared_attributes,
@@ -97,8 +98,12 @@ movie_id = st.selectbox(
     help="Pick the movie you want recommendations for.",
 )
 
-# ── Optional year filter (keyboard-accessible columns) ────────────────
-with st.expander("🔎 Filter by release year (optional)", expanded=False):
+# ── Optional genre and year filters ──────────────────────────────────
+with st.expander("🔎 Filter recommendations (optional)", expanded=False):
+    selected_genres = st.multiselect(
+        "Genres", options=available_genres(), default=[], placeholder="Any genre",
+        help="Match any selected genre. Leave empty to include all genres.",
+    )
     col_min, col_max = st.columns(2)
     min_year = col_min.number_input(
         "Earliest release year",
@@ -144,6 +149,7 @@ if get_recs:
             movie_id=movie_id,
             min_year=int(min_year) if min_year is not None else None,
             max_year=int(max_year) if max_year is not None else None,
+            genres=selected_genres or None,
         )
     except MovieNotFoundError as exc:
         # AC-2: unknown movie ID — should be very rare with a selectbox,
@@ -158,8 +164,8 @@ if get_recs:
         # AC-2: no eligible results — actionable hint
         st.info(
             f"**No results found.** {exc}\n\n"
-            "You can widen or remove year filters using the "
-            "**Filter by release year** section above, "
+            "You can widen or remove year filters, or change or remove genre filters using the "
+            "**Filter recommendations** section above, "
             "or try a different movie."
         )
         st.stop()
@@ -230,7 +236,7 @@ if get_recs:
         st.info(
             f"Only {result_count} recommendation{'s' if result_count != 1 else ''} "
             "met the current criteria. "
-            "Try removing year filters or choosing a different movie "
+            "Try changing or removing genre and year filters or choosing a different movie "
             "to see more results."
         )
 
@@ -252,7 +258,7 @@ with st.expander("ℹ️ About CineSense", expanded=False):
         "No API key or personal viewing history "
         "is used.\n\n"
         "**Keyboard navigation:**  \n"
-        "All controls — the movie selector, year filters, the "
+        "All controls — the movie selector, genre and year filters, the "
         "recommendation button, and detail expanders — are reachable "
         "with **Tab** / **Shift + Tab** and operable with **Enter** or "
         "**Space**."
