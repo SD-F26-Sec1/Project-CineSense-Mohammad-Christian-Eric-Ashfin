@@ -15,8 +15,9 @@ DATA_DIR = Path(__file__).parent / "data"
 LARGE_CATALOG = DATA_DIR / "movies_tmdb.csv"
 SAMPLE_CATALOG = DATA_DIR / "movies_sample.csv"
 KAGGLE_CATALOG = DATA_DIR / "movies_tmdb_kaggle.csv.gz"
+HOSTED_CATALOG = DATA_DIR / "movies_tmdb_kaggle_hosted.csv.gz"
 DATA_FILE = next(
-    (path for path in (KAGGLE_CATALOG, LARGE_CATALOG) if path.exists()),
+    (path for path in (KAGGLE_CATALOG, HOSTED_CATALOG, LARGE_CATALOG) if path.exists()),
     SAMPLE_CATALOG,
 )
 
@@ -207,14 +208,14 @@ def _fit_vectors(movies: pd.DataFrame, *, large: bool = False):
 def _catalog_and_vectors():
     """Load the active catalog and build TF-IDF once per process."""
     movies = _read_catalog()
-    return movies, _fit_vectors(movies, large=DATA_FILE == KAGGLE_CATALOG)
+    return movies, _fit_vectors(movies, large=DATA_FILE in (KAGGLE_CATALOG, HOSTED_CATALOG))
 
 
 def load_movies(path: Path | None = None) -> pd.DataFrame:
     """Return a copy of the active catalog, or validate an explicit CSV."""
     if path is not None:
         movies = _read_catalog(path)
-        _fit_vectors(movies, large=path.resolve() == KAGGLE_CATALOG.resolve())
+        _fit_vectors(movies, large=path.resolve() in (KAGGLE_CATALOG.resolve(), HOSTED_CATALOG.resolve()))
         return movies
     return _catalog_and_vectors()[0].copy()
 
@@ -272,7 +273,7 @@ def recommend(
         raise ValueError(f"More than one movie is titled {title!r}; select its movie ID.")
 
     selected_index = matches[0]
-    if DATA_FILE == KAGGLE_CATALOG:
+    if DATA_FILE in (KAGGLE_CATALOG, HOSTED_CATALOG):
         # TF-IDF rows already have unit length, so their dot product is cosine similarity.
         scores = (vectors @ vectors[selected_index].T).toarray().ravel()
     else:

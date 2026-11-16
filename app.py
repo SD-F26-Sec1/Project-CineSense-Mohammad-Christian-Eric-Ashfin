@@ -19,6 +19,7 @@ from poc_recommender import (
     DATA_FILE,
     LARGE_CATALOG,
     KAGGLE_CATALOG,
+    HOSTED_CATALOG,
     CatalogError,
     CineSenseError,
     MissingSelectionError,
@@ -55,20 +56,27 @@ except CatalogError:
 # ── AC-5: labeled input / AC-4: keyboard-accessible selectbox ────────
 st.subheader("Select a Movie", anchor="select-movie")
 
-using_kaggle = DATA_FILE == KAGGLE_CATALOG
+using_kaggle = DATA_FILE in (KAGGLE_CATALOG, HOSTED_CATALOG)
 catalog_name = {
     KAGGLE_CATALOG: "Kaggle TMDB",
+    HOSTED_CATALOG: "Kaggle TMDB hosted subset",
     LARGE_CATALOG: "TMDB 5000",
 }.get(DATA_FILE, "sample catalog")
 st.caption(f"Catalog: {len(movies):,} movies ({catalog_name}).")
 if using_kaggle:
     st.caption("Source: [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies).")
+    st.caption("Data by asaniczka / TMDB, available under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). This product uses the TMDB API but is not endorsed or certified by TMDB.")
+    if DATA_FILE == HOSTED_CATALOG:
+        st.caption("This hosted subset contains the 25,000 most-voted movies with genres and overviews from the downloaded snapshot; it is not the full Kaggle dataset.")
 elif DATA_FILE == LARGE_CATALOG:
     st.caption("Data from [TMDB](https://www.themoviedb.org/).")
 
 options = movies
 if using_kaggle:
-    query = st.text_input("Search movie titles", placeholder="e.g. The Matrix").strip()
+    query = st.text_input(
+        "Search movie titles", placeholder="e.g. The Matrix",
+        help="Enter at least two characters and press Enter, then select a matching movie below.",
+    ).strip()
     options = movies.iloc[:0]
     if len(query) >= 2:
         matches = movies["title"].str.contains(query, case=False, regex=False)
@@ -78,7 +86,7 @@ if using_kaggle:
         elif matches.sum() > len(options):
             st.caption("Showing the first 100 matches. Type more to narrow your search.")
     else:
-        st.caption("Type at least two characters to find a movie.")
+        st.caption("Type at least two characters above and press Enter to populate the Movie title dropdown.")
 
 labels = {
     row.movie_id: f"{row.title} ({row.year or 'year unknown'})"
@@ -94,8 +102,14 @@ movie_id = st.selectbox(
     options=list(labels),
     format_func=labels.get,
     index=None,
-    placeholder="Start typing or browse to select a movie…",
-    help="Pick the movie you want recommendations for.",
+    placeholder=(
+        "Search above and press Enter first" if using_kaggle and len(query) < 2
+        else "No matches — change the search above" if not labels
+        else "Select a matching movie…" if using_kaggle
+        else "Start typing or browse to select a movie…"
+    ),
+    disabled=not labels,
+    help="Pick the movie you want recommendations for. For Kaggle catalogs, search in the box above first.",
 )
 
 # ── Optional genre and year filters ──────────────────────────────────
