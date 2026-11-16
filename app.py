@@ -14,6 +14,7 @@ AC-5  Meaningful labels, headings, text-based scores, and a layout that
 """
 
 import streamlit as st
+from posters import poster_source
 
 from poc_recommender import (
     DATA_FILE,
@@ -71,46 +72,79 @@ if using_kaggle:
 elif DATA_FILE == LARGE_CATALOG:
     st.caption("Data from [TMDB](https://www.themoviedb.org/).")
 
-options = movies
-if using_kaggle:
-    query = st.text_input(
-        "Search movie titles", placeholder="e.g. The Matrix",
-        help="Enter at least two characters and press Enter, then select a matching movie below.",
-    ).strip()
-    options = movies.iloc[:0]
-    if len(query) >= 2:
-        matches = movies["title"].str.contains(query, case=False, regex=False)
-        options = movies.loc[matches, ["movie_id", "title", "year"]].head(100)
-        if options.empty:
-            st.info("No matching titles. Try another search.")
-        elif matches.sum() > len(options):
-            st.caption("Showing the first 100 matches. Type more to narrow your search.")
-    else:
-        st.caption("Type at least two characters above and press Enter to populate the Movie title dropdown.")
-
-labels = {
-    row.movie_id: f"{row.title} ({row.year or 'year unknown'})"
-    for row in options.itertuples()
-}
 feature_description = (
     "genres, keywords, and plot text"
     if using_kaggle
     else "genres, keywords, cast, director, and plot text"
 )
-movie_id = st.selectbox(
-    "Movie title",
-    options=list(labels),
-    format_func=labels.get,
-    index=None,
-    placeholder=(
-        "Search above and press Enter first" if using_kaggle and len(query) < 2
-        else "No matches — change the search above" if not labels
-        else "Select a matching movie…" if using_kaggle
-        else "Start typing or browse to select a movie…"
-    ),
-    disabled=not labels,
-    help="Pick the movie you want recommendations for. For Kaggle catalogs, search in the box above first.",
-)
+
+
+def select_movie(selected_id):
+    st.session_state["selected_movie_id"] = selected_id
+    st.session_state["movie_picker"] = False
+
+
+def movie_label(movie):
+    # Escape catalog text so Markdown punctuation remains part of the title.
+    import re
+    title = f"{movie['title']} ({movie['year'] or 'year unknown'})"
+    title = re.sub(r"([\\`*_{}\[\]()#+.!|>~-])", r"\\\1", title)
+    source = poster_source(movie["poster_path"])
+    if source.startswith("https://"):
+        return f"![Poster]({source}) {title}"
+    return f"🎬 {title}"
+
+
+movie_id = st.session_state.get("selected_movie_id")
+selected = movies.loc[movies["movie_id"] == movie_id]
+if selected.empty:
+    movie_id = None
+    st.session_state["selected_movie_id"] = None
+
+st.markdown("Movie title")
+st.html("""
+<style>
+.st-key-movie_options button, .st-key-movie_picker > div > button {
+    justify-content: flex-start;
+}
+.st-key-movie_options button p {
+    display: flex; align-items: center; gap: 10px; text-align: left;
+}
+.st-key-movie_options button img {
+    height: 32px; max-height: 32px; width: 22px; object-fit: cover;
+    border-radius: 3px;
+}
+</style>
+""")
+with st.popover(
+    movie_label(selected.iloc[0]) if movie_id else "Choose a movie…",
+    type="primary" if movie_id else "secondary",
+    width="stretch", key="movie_picker", on_change="rerun",
+    help="Search and choose a movie. The red highlight marks your selection.",
+):
+    query = st.text_input(
+        "Search movie titles", placeholder="e.g. The Matrix", key="picker_query",
+    ).strip()
+    matches = movies["title"].str.contains(query, case=False, regex=False)
+    options = movies.loc[matches].head(100)
+    if options.empty:
+        st.info("No matching titles. Try another search.")
+    else:
+        if matches.sum() > len(options):
+            st.caption("Showing the first 100 matches. Type more to narrow your search.")
+        with st.container(height=350, border=False, key="movie_options"):
+            for _, movie in options.iterrows():
+                st.button(
+                    movie_label(movie), key=f"pick_{movie['movie_id']}",
+                    type="primary" if movie["movie_id"] == movie_id else "secondary",
+                    width="stretch", on_click=select_movie, args=(movie["movie_id"],),
+                )
+
+# Keep the selected movie's display label available even when a new search
+# doesn't include it; searching alone should not replace a deliberate choice.
+labels = {} if movie_id is None else {
+    movie_id: f"{selected.iloc[0]['title']} ({selected.iloc[0]['year'] or 'year unknown'})"
+}
 
 # ── Optional genre and year filters ──────────────────────────────────
 with st.expander("🔎 Filter recommendations (optional)", expanded=False):
@@ -220,6 +254,8 @@ if get_recs:
             f"Similarity: {score_pct} %",
             expanded=(rank <= 3),
         ):
+            st.image(poster_source(movie["poster_path"]), width=120,
+                     caption=f"Poster for {movie['title']}")
             st.markdown(
                 f"**Genres:** {genres_display}  \n"
                 f"**Similarity score:** {movie['similarity']:.3f} "
