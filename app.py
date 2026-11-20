@@ -17,9 +17,8 @@ import os
 from pathlib import Path
 
 import streamlit as st
-from streamlit_searchbox import st_searchbox
-
-from movie_search import find_movie_matches
+from movie_picker import movie_picker
+from posters import poster_source
 
 from watch_providers import AvailabilityError, country_offers, get_movie_providers, get_regions
 
@@ -93,28 +92,12 @@ st.caption(f"Catalog: {len(movies):,} movies ({catalog_name}).")
 st.caption("Source: [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies).")
 st.caption("Data by asaniczka / TMDB, available under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). This product uses the TMDB API but is not endorsed or certified by TMDB.")
 
-def search_movie_titles(query):
-    # Editing a search clears the previous choice until a new match is selected.
-    st.session_state["movie_search"]["result"] = None
-    return find_movie_matches(query, movies)
-
-
-movie_id = st_searchbox(
-    search_movie_titles,
-    label="Search movie titles",
-    placeholder="Type a title, e.g. Batman",
-    help="Matches appear as you type. Click a movie title to select it.",
-    debounce=300,
-    clear_on_submit=False,
-    edit_after_submit="option",
-    key="movie_search",
-)
+movie_id = movie_picker(movies)
 selected = movies.loc[movies["movie_id"] == movie_id, ["title", "year"]]
 labels = {}
 if movie_id is not None and not selected.empty:
     selected_movie = selected.iloc[0]
     labels[movie_id] = f"{selected_movie['title']} ({selected_movie['year'] or 'year unknown'})"
-    st.caption(f"Selected movie: {labels[movie_id]}")
 else:
     movie_id = None
 feature_description = "genres, keywords, and plot text"
@@ -265,6 +248,8 @@ if get_recs:
             f"Similarity: {score_pct} %",
             expanded=(rank <= 3),
         ):
+            st.image(poster_source(movie["poster_path"]), width=120,
+                     caption=f"Poster for {movie['title']}")
             st.markdown(
                 f"**Genres:** {genres_display}  \n"
                 f"**Similarity score:** {movie['similarity']:.3f} "

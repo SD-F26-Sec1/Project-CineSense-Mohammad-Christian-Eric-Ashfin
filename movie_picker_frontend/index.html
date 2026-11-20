@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text, #31333f); font: 14px sans-serif; }
+label { display: block; margin-bottom: 8px; }
+.field { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #8886; border-radius: 8px; background: var(--secondary, #f0f2f6); }
+.field.chosen { border: 2px solid #d92d39; background: #d92d3914; }
+input { min-width: 0; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+.field:focus-within { outline: 2px solid #d92d39; outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+#clear { border: 0; background: transparent; font-size: 20px; }
+.poster { width: 25px; height: 38px; flex-shrink: 0; object-fit: cover; border-radius: 3px; }
+.fallback { display: inline-flex; align-items: center; justify-content: center; background: #8882; }
+#dropdown { margin-top: 5px; border: 1px solid #8886; border-radius: 8px; background: var(--background, white); overflow: hidden; }
+#options { max-height: 245px; overflow-y: auto; }
+.option { display: flex; width: 100%; align-items: center; gap: 10px; text-align: left; padding: 7px 12px; border: 0; background: transparent; }
+.option.active { background: #8882; outline: 2px solid #d92d39; outline-offset: -2px; }
+.option[aria-selected="true"] { background: #d92d3924; }
+#status { padding: 10px 12px; font-size: 12px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<label for="query">Movie title</label>
+<div class="field" id="field">
+  <span id="chosenPoster" hidden></span>
+  <input id="query" role="combobox" aria-autocomplete="list" aria-controls="options" aria-expanded="false" placeholder="Type a title, e.g. The Matrix" autocomplete="off">
+  <button id="clear" aria-label="Clear movie selection and search" hidden>×</button>
+</div>
+<div id="dropdown" hidden>
+  <div id="options" role="listbox" aria-label="Matching movies"></div>
+  <div id="status" role="status" aria-live="polite"></div>
+</div>
+<script>
+const input = document.getElementById('query');
+const list = document.getElementById('options');
+const dropdown = document.getElementById('dropdown');
+const field = document.getElementById('field');
+const chosenPoster = document.getElementById('chosenPoster');
+const clear = document.getElementById('clear');
+const status = document.getElementById('status');
+let query = '', selected = null, options = [], active = -1, timer, initialized = false, waiting = false;
+function send(type, extra = {}) {
+  window.parent.postMessage({isStreamlitMessage: true, type, ...extra}, '*');
+}
+function height() { send('streamlit:setFrameHeight', {height: document.body.scrollHeight + 8}); }
+function emit(value) {
+  send('streamlit:setComponentValue', {value: {...value, nonce: Date.now()}, dataType: 'json'});
+}
+function poster(url) {
+  const fallback = document.createElement('span');
+  fallback.className = 'poster fallback'; fallback.textContent = '🎬'; fallback.setAttribute('aria-hidden', 'true');
+  if (!/^https:\/\/image\.tmdb\.org\/t\/p\/w185\/[A-Za-z0-9_-]+\.(jpg|jpeg|png)$/.test(url)) return fallback;
+  const img = document.createElement('img'); img.className = 'poster'; img.alt = ''; img.src = url;
+  img.addEventListener('error', () => img.replaceWith(fallback));
+  return img;
+}
+function open(value) {
+  dropdown.hidden = !value; input.setAttribute('aria-expanded', String(value)); height();
+}
+function highlight(index) {
+  active = index;
+  [...list.children].forEach((el, i) => el.classList.toggle('active', i === active));
+  if (active >= 0 && list.children[active]) {
+    input.setAttribute('aria-activedescendant', list.children[active].id);
+    list.children[active].scrollIntoView({block: 'nearest'});
+  } else input.removeAttribute('aria-activedescendant');
+}
+function choose(item) {
+  clearTimeout(timer); selected = item; input.value = item.label;
+  renderSelection(); open(false);
+  emit({type: 'select', id: item.id, query});
+}
+function renderSelection() {
+  field.classList.toggle('chosen', Boolean(selected));
+  chosenPoster.replaceChildren(); chosenPoster.hidden = !selected;
+  if (selected) chosenPoster.append(poster(selected.poster));
+  clear.hidden = !input.value;
+}
+function renderOptions() {
+  list.replaceChildren(); highlight(-1);
+  options.forEach((item, index) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'option'; button.id = `movie-option-${index}`;
+    button.setAttribute('role', 'option'); button.setAttribute('aria-selected', String(selected?.id === item.id));
+    button.tabIndex = -1; button.append(poster(item.poster));
+    const title = document.createElement('span'); title.textContent = item.label; button.append(title);
+    button.addEventListener('mousedown', event => event.preventDefault());
+    button.addEventListener('click', () => choose(item));
+    list.append(button);
+  });
+  status.textContent = waiting ? 'Searching…' : !query.trim() ? 'Type a movie title to search.' :
+    !options.length ? 'No matching titles. Try another search.' :
+    `${options.length} matches${options.length === 30 ? ' shown. Keep typing to narrow your search.' : '.'}`;
+  height();
+}
+input.addEventListener('input', () => {
+  query = input.value; selected = null; options = []; waiting = true;
+  renderSelection(); renderOptions(); open(true); clearTimeout(timer);
+  timer = setTimeout(() => emit({type: 'search', query}), 300);
+});
+input.addEventListener('focus', () => open(true));
+input.addEventListener('click', () => open(true));
+input.addEventListener('keydown', event => {
+  if (event.key === 'Escape' || event.key === 'Tab') { open(false); return; }
+  if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+    event.preventDefault(); open(true);
+    if (options.length) highlight((active + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length);
+  }
+  if (event.key === 'Enter' && !dropdown.hidden && options.length) {
+    event.preventDefault(); choose(options[Math.max(active, 0)]);
+  }
+});
+input.addEventListener('blur', () => open(false));
+clear.addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); });
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.data.type !== 'streamlit:render') return;
+  const args = event.data.args, theme = event.data.theme;
+  if (theme) {
+    document.body.style.setProperty('--text', theme.textColor);
+    document.body.style.setProperty('--background', theme.backgroundColor);
+    document.body.style.setProperty('--secondary', theme.secondaryBackgroundColor);
+  }
+  if (!initialized) {
+    query = args.query; selected = args.selected; input.value = selected?.label || query; initialized = true;
+  }
+  // Ignore responses for an older query while the user continues typing.
+  if (args.query !== query) return;
+  options = args.options; selected = args.selected; waiting = false;
+  renderSelection(); renderOptions();
+});
+send('streamlit:componentReady', {apiVersion: 1}); height();
+</script>
+</body>
+</html>

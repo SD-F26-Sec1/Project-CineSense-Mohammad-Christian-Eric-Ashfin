@@ -10,7 +10,7 @@ import zipfile
 
 
 OUTPUT = Path(__file__).resolve().parents[1] / "data" / "movies_tmdb_kaggle.csv.gz"
-FIELDS = ("movie_id", "title", "year", "genres", "keywords", "cast", "director", "overview")
+FIELDS = ("movie_id", "title", "year", "genres", "keywords", "cast", "director", "overview", "poster_path")
 
 
 def import_catalog(archive: Path, *, output: Path = OUTPUT, max_movies: int | None = None) -> int:
@@ -63,6 +63,7 @@ def import_catalog(archive: Path, *, output: Path = OUTPUT, max_movies: int | No
                         (row["genres"] or "").replace(", ", "|"),
                         (row["keywords"] or "").replace(", ", "|"),
                         "", "", row["overview"] or "",
+                        row.get("poster_path") or "",
                     ))
                     count += 1
         if not count:

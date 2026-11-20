@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="185" height="278" viewBox="0 0 185 278">
+  <rect width="185" height="278" rx="12" fill="#e8edf3"/>
+  <rect x="48" y="72" width="89" height="103" rx="8" fill="none" stroke="#52657c" stroke-width="5"/>
+  <path d="M65 74v99M120 74v99M49 98h16M49 124h16M49 150h16M120 98h16M120 124h16M120 150h16" stroke="#52657c" stroke-width="4"/>
+  <text x="92.5" y="212" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#33465c">No poster available</text>
+</svg>
