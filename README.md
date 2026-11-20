@@ -2,9 +2,9 @@
 
 **Live demo:** [Open CineSense](https://cinesensemovierecommender.streamlit.app/) — hosted from Mohammad’s personal CineSense repository. It will show the larger catalog only after that deployment is updated with this Sprint 1 code.
 
-CineSense is a content-based movie recommender for the CIS 3296 course project. This Sprint 1 version includes a larger movie catalog but is not the finished semester project.
+CineSense is a content-based movie recommender for the CIS 3296 course project. The application uses the full Kaggle TMDB catalog.
 
-The program loads the included 25,000-movie Kaggle TMDB subset with pandas, converts genres, keywords, and plot overviews into TF-IDF vectors with scikit-learn, and ranks similar movies with cosine similarity. The TMDB 5000 catalog (including cast and director) and original 30-movie sample remain fallbacks.
+The program loads 1,537,332 movies from the Kaggle TMDB snapshot, converts genres, keywords, and plot overviews into TF-IDF vectors, and ranks similar movies with cosine similarity. The full compressed catalog is stored with Git LFS.
 
 ## Installation
 
@@ -12,7 +12,7 @@ You need:
 
 - Python 3.10 or newer (developed with CPython 3.13.5)
 - Windows 10/11, macOS, or Linux
-- Internet access to install dependencies and optionally download the Kaggle catalog. The included catalogs run without an API key or a separate dataset download.
+- Internet access to clone the Git LFS catalog and install dependencies. Movie recommendations need no API key.
 
 Check your Python version first:
 
@@ -47,31 +47,30 @@ python -m pip install -r requirements.txt
 
 When the environment is active, your prompt starts with `(.venv)`. The first install can take a few minutes.
 
-## Use the larger Kaggle catalog
+## Download the catalog
 
-Download the ZIP from [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies). From the project folder, run:
+Install [Git LFS](https://git-lfs.com/), then run these commands in the cloned repository:
+
+```bash
+git lfs install
+git lfs pull
+```
+
+The application uses `data/movies_tmdb_kaggle.csv.gz`, approximately 182 MB compressed. This snapshot contains 1,537,332 movies. Cast and director are unavailable in this source and remain blank. Some records have incomplete metadata.
+
+To refresh it manually, download the ZIP from [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies) and run:
 
 ```bash
 python scripts/import_kaggle_catalog.py path/to/tmdb-movies-dataset.zip
 ```
 
-Restart CineSense after importing. It automatically prefers the generated `data/movies_tmdb_kaggle.csv.gz`. Without it, the app uses the bundled hosted subset, then the TMDB 5000 CSV, then the original sample. The full compressed catalog is tracked with Git LFS. Install Git LFS before cloning and run git lfs pull if the dataset has not downloaded. Repeat the same import to replace it with a newer download.
-
-The Kaggle catalog uses genres, keywords, and plot overviews. It has no cast or director columns. The first recommendation in a process may take longer while CineSense builds the TF-IDF index. In the browser, type part of a title before selecting a match. For an unambiguous CLI example, run `python poc_recommender.py --movie-id tmdb:603`.
+Restart the app after replacing the catalog. The first request builds the TF-IDF index and requires more time and memory than subsequent requests. Updates require a new import and commit.
 
 ## Host on Streamlit Community Cloud
 
-The full LFS catalog takes precedence when present. The 25,000-movie hosting instructions below describe deployments where the full catalog is absent. Full-catalog deployment still requires memory and startup testing.
+Connect the course repository and deploy branch `main` with entry point `app.py`. Streamlit Community Cloud supports Git LFS. Confirm that the deployment downloads the full catalog and that its page reports **1,537,332 movies (Kaggle TMDB)**.
 
-Deploy `app.py` from the branch containing `data/movies_tmdb_kaggle_hosted.csv.gz`, with `requirements.txt` at the repository root. The bundled subset needs no Kaggle account, runtime download, API key, or Git LFS. Reboot an existing deployment after changing catalogs. Confirm the page reports **25,000 movies (Kaggle TMDB hosted subset)**.
-
-The subset contains the 25,000 most-voted movies with nonblank genres and overviews, with numeric movie ID breaking vote-count ties. It is a fixed snapshot, not the complete Kaggle dataset or a daily feed. Rebuild it from a downloaded ZIP with:
-
-```bash
-python scripts/import_kaggle_catalog.py path/to/tmdb-movies-dataset.zip --max-movies 25000 --output data/movies_tmdb_kaggle_hosted.csv.gz
-```
-
-The committed subset is approximately 4.4 MiB compressed. A local Windows/Python 3.13.1 check measured approximately 206 MiB peak process working set, 2.1 seconds for catalog loading plus the first filtered recommendation, and 0.061 seconds median for five repeated requests. These measurements cover the core recommender, not hosted Streamlit overhead or concurrent visitors; verify the deployment logs and responsiveness after publishing. See [dataset provenance](docs/data_source.md).
+The full catalog has been verified locally. Validate memory usage and startup in the hosted deployment before the class demo. See [dataset provenance](docs/data_source.md).
 
 ## Run
 
@@ -80,19 +79,13 @@ Every time you open a new terminal, activate the environment again first (`sourc
 **Command-line recommender**
 
 ```bash
-python poc_recommender.py "The Matrix"
+python poc_recommender.py --movie-id tmdb:603
 ```
 
-Example output with the TMDB 5000 fallback catalog (the Kaggle subset produces different scores and results):
+Select The Matrix by its stable ID, which distinguishes films sharing the same title:
 
-```
-CineSense recommendations for The Matrix:
-
-1. The Matrix Revolutions (2003) - Adventure|Action|Thriller|Science Fiction - score 0.494
-2. The Matrix Reloaded (2003) - Adventure|Action|Thriller|Science Fiction - score 0.378
-3. Jupiter Ascending (2015) - Science Fiction|Fantasy|Action|Adventure - score 0.216
-4. Cloud Atlas (2012) - Drama|Science Fiction - score 0.203
-5. Speed Racer (2008) - Action|Family|Science Fiction - score 0.177
+```bash
+python poc_recommender.py --movie-id tmdb:603
 ```
 
 The title must match a movie in the active catalog exactly, ignoring capitalization (`"the matrix"` works, `"Matrix"` does not). Running the script with no title uses *The Matrix*. The web interface selects movies by stable movie ID, so films with the same title are distinct.
@@ -100,7 +93,7 @@ The title must match a movie in the active catalog exactly, ignoring capitalizat
 Optionally filter by any selected genre and an inclusive release-year range:
 
 ```bash
-python poc_recommender.py "The Matrix" --genre Action --genre "Science Fiction" --min-year 2000 --max-year 2020
+python poc_recommender.py --movie-id tmdb:603 --genre Action --genre "Science Fiction" --min-year 2000 --max-year 2020
 ```
 
 Genre matching ignores capitalization. Repeat `--genre` to match any of the selected genres; omit it to include all genres. Filters apply before choosing the top five, using the same catalog similarity scores.
@@ -131,17 +124,15 @@ python -m pytest -q
 | `ModuleNotFoundError: No module named 'pandas'` (or `sklearn`, `streamlit`) | The virtual environment is not active. Activate it, then run the command again. If it still fails, rerun `python -m pip install -r requirements.txt`. |
 | `streamlit: command not found` | Use `python -m streamlit run app.py` with the environment active. |
 | PowerShell: "running scripts is disabled on this system" | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, then activate again. |
-| `ValueError: Movie not found: ...` | The title isn't in the active catalog. Check the spelling against the `title` column of `data/movies_tmdb.csv` (or the sample CSV if the larger file is absent). |
+| `ValueError: Movie not found: ...` | The title isn't in the active catalog. Search by title in the app or select a known movie ID. |
 | `FileNotFoundError` for `requirements.txt` | Your terminal isn't in the project folder. `cd` into it and try again. |
 
 ## Files
 
 - `poc_recommender.py` - core proof of concept
 - `app.py` - minimal Streamlit interface
-- `data/movies_tmdb.csv` - larger catalog with 4,803 movies and plot overviews
-- `data/movies_tmdb_kaggle_hosted.csv.gz` - bundled 25,000-movie Kaggle subset for hosting
-- `data/movies_sample.csv` - small demonstration catalog (30 movies)
-- `scripts/build_tmdb_catalog.py` - reproducibly converts the source ZIP to the included catalog
+- `data/movies_tmdb_kaggle.csv.gz` - full movie catalog tracked by Git LFS
+- `scripts/import_kaggle_catalog.py` - converts the Kaggle archive to the application catalog
 - `docs/data_source.md` - source, attribution, and data limitations
 - `requirements.txt` - required libraries
 

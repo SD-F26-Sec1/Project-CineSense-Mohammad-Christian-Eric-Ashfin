@@ -65,10 +65,10 @@ def test_invalid_limit_is_rejected(tmp_path, limit):
         import_catalog(tmp_path / "unused.zip", max_movies=limit)
 
 
-def test_bundled_hosted_catalog_supports_combined_filters(monkeypatch):
-    monkeypatch.setattr(recommender, "DATA_FILE", recommender.HOSTED_CATALOG)
+def test_full_catalog_supports_combined_filters(monkeypatch):
+    monkeypatch.setattr(recommender, "DATA_FILE", recommender.KAGGLE_CATALOG)
     movies = recommender.load_movies()
-    assert len(movies) == 25000
+    assert len(movies) > 1_000_000
     assert movies["movie_id"].is_unique
     results = recommender.recommend(
         movie_id="tmdb:603", genres=["Action"], min_year=2000, max_year=2020
