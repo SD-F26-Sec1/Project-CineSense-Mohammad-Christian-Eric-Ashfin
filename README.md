@@ -55,11 +55,13 @@ Download the ZIP from [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/as
 python scripts/import_kaggle_catalog.py path/to/tmdb-movies-dataset.zip
 ```
 
-Restart CineSense after importing. It automatically prefers the generated `data/movies_tmdb_kaggle.csv.gz`. Without it, the app uses the bundled hosted subset, then the TMDB 5000 CSV, then the original sample. The full generated file is local and excluded from Git. Repeat the same import to replace it with a newer download.
+Restart CineSense after importing. It automatically prefers the generated `data/movies_tmdb_kaggle.csv.gz`. Without it, the app uses the bundled hosted subset, then the TMDB 5000 CSV, then the original sample. The full compressed catalog is tracked with Git LFS. Install Git LFS before cloning and run git lfs pull if the dataset has not downloaded. Repeat the same import to replace it with a newer download.
 
 The Kaggle catalog uses genres, keywords, and plot overviews. It has no cast or director columns. The first recommendation in a process may take longer while CineSense builds the TF-IDF index. In the browser, type part of a title before selecting a match. For an unambiguous CLI example, run `python poc_recommender.py --movie-id tmdb:603`.
 
 ## Host on Streamlit Community Cloud
+
+The full LFS catalog takes precedence when present. The 25,000-movie hosting instructions below describe deployments where the full catalog is absent. Full-catalog deployment still requires memory and startup testing.
 
 Deploy `app.py` from the branch containing `data/movies_tmdb_kaggle_hosted.csv.gz`, with `requirements.txt` at the repository root. The bundled subset needs no Kaggle account, runtime download, API key, or Git LFS. Reboot an existing deployment after changing catalogs. Confirm the page reports **25,000 movies (Kaggle TMDB hosted subset)**.
 
