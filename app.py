@@ -20,6 +20,8 @@ import streamlit as st
 
 from watch_providers import AvailabilityError, country_offers, get_movie_providers, get_regions
 
+from watchlist import add_movie, remove_movie, to_csv
+
 from poc_recommender import (
     DATA_FILE,
     KAGGLE_CATALOG,
@@ -54,6 +56,10 @@ def show_watch_options(movie_id, country, country_name, api_key, access_token):
 
 # ── Page configuration ────────────────────────────────────────────────
 st.set_page_config(page_title="CineSense", page_icon="🎬")
+if "watchlist" not in st.session_state:
+    st.session_state.watchlist = []
+if "last_results" not in st.session_state:
+    st.session_state.last_results = None
 
 # ── AC-5: Meaningful heading ─────────────────────────────────────────
 st.title("🎬 CineSense")
@@ -176,6 +182,7 @@ get_recs = st.button("Get Recommendations", type="primary")
 # never displayed alongside or after a new error message.
 if get_recs:
     # AC-2: missing selection
+    st.session_state.last_results = None
     if movie_id is None:
         st.warning(
             "**No movie selected.** "
@@ -184,9 +191,6 @@ if get_recs:
         )
         st.stop()
 
-    # ── Run the recommender ───────────────────────────────────────────
-    st.divider()
-    st.subheader("Recommendations", anchor="recommendations")
 
     try:
         results = recommend(
@@ -227,13 +231,23 @@ if get_recs:
             "Please correct the year range and try again."
         )
         st.stop()
+    st.session_state.last_results = {
+        "results": results,
+        "movie_id": movie_id,
+        "label": labels[movie_id],
+    }
 
     # ── Display results ───────────────────────────────────────────────
     # AC-5: text-based scores and headings; readable at 200 % zoom.
+if st.session_state.last_results is not None:
+    saved = st.session_state.last_results
+    results, movie_id, selected_label = saved["results"], saved["movie_id"], saved["label"]
+    st.divider()
+    st.subheader("Recommendations", anchor="recommendations")
     result_count = len(results)
     st.markdown(
         f"Showing **{result_count}** recommendation{'s' if result_count != 1 else ''} "
-        f"based on **{labels[movie_id]}**:"
+        f"based on **{selected_label}**:"
     )
 
     if watch_enabled:
@@ -279,6 +293,14 @@ if get_recs:
                 "guarantee of enjoyment."
             )
 
+            st.button(
+                "➕ Add to watchlist",
+                key=f"add_{movie['movie_id']}",
+                on_click=add_movie,
+                args=(st.session_state.watchlist,
+                      movie[["movie_id", "title", "year", "genres"]].to_dict()),
+            )
+
             if watch_enabled:
                 show_watch_options(movie["movie_id"], country, regions[country], api_key, access_token)
 
@@ -315,4 +337,31 @@ with st.expander("ℹ️ About CineSense", expanded=False):
         "recommendation button, and detail expanders — are reachable "
         "with **Tab** / **Shift + Tab** and operable with **Enter** or "
         "**Space**."
+    )
+# Watchlist sidebar
+with st.sidebar:
+    st.header("📋 My watchlist")
+    watchlist = st.session_state.watchlist
+    if not watchlist:
+        st.caption("Add movies from your recommendations to build a list.")
+    for item in watchlist:
+        st.markdown(f"**{item['title']}** ({item['year'] or 'year unknown'})")
+        item["note"] = st.text_input(
+            f"Note for {item['title']}",
+            value=item["note"],
+            key=f"note_{item['movie_id']}",
+            placeholder="Why you want to watch it…",
+        )
+        st.button(
+            "Remove",
+            key=f"remove_{item['movie_id']}",
+            on_click=remove_movie,
+            args=(watchlist, item["movie_id"]),
+        )
+    st.download_button(
+        "⬇️ Download watchlist (CSV)",
+        data=to_csv(watchlist),
+        file_name="cinesense_watchlist.csv",
+        mime="text/csv",
+        disabled=not watchlist,
     )
