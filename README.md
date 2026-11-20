@@ -4,7 +4,7 @@
 
 CineSense is a content-based movie recommender for the CIS 3296 course project. This Sprint 1 version includes a larger movie catalog but is not the finished semester project.
 
-The program loads the included TMDB 5000 catalog with pandas, combines each movie's genres, keywords, cast, director, and plot overview into text, converts that text into TF-IDF vectors with scikit-learn, and ranks similar movies with cosine similarity. The original 30-movie sample remains a fallback if the larger CSV is absent.
+The program loads the included 25,000-movie Kaggle TMDB subset with pandas, converts genres, keywords, and plot overviews into TF-IDF vectors with scikit-learn, and ranks similar movies with cosine similarity. The TMDB 5000 catalog (including cast and director) and original 30-movie sample remain fallbacks.
 
 ## Installation
 
@@ -55,9 +55,21 @@ Download the ZIP from [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/as
 python scripts/import_kaggle_catalog.py path/to/tmdb-movies-dataset.zip
 ```
 
-Restart CineSense after importing. It automatically prefers the generated `data/movies_tmdb_kaggle.csv.gz`. Without it, the app uses the included TMDB 5000 CSV or the original sample. The generated file is local and excluded from Git. Repeat the same import to replace it with a newer download.
+Restart CineSense after importing. It automatically prefers the generated `data/movies_tmdb_kaggle.csv.gz`. Without it, the app uses the bundled hosted subset, then the TMDB 5000 CSV, then the original sample. The full generated file is local and excluded from Git. Repeat the same import to replace it with a newer download.
 
 The Kaggle catalog uses genres, keywords, and plot overviews. It has no cast or director columns. The first recommendation in a process may take longer while CineSense builds the TF-IDF index. In the browser, type part of a title before selecting a match. For an unambiguous CLI example, run `python poc_recommender.py --movie-id tmdb:603`.
+
+## Host on Streamlit Community Cloud
+
+Deploy `app.py` from the branch containing `data/movies_tmdb_kaggle_hosted.csv.gz`, with `requirements.txt` at the repository root. The bundled subset needs no Kaggle account, runtime download, API key, or Git LFS. Reboot an existing deployment after changing catalogs. Confirm the page reports **25,000 movies (Kaggle TMDB hosted subset)**.
+
+The subset contains the 25,000 most-voted movies with nonblank genres and overviews, with numeric movie ID breaking vote-count ties. It is a fixed snapshot, not the complete Kaggle dataset or a daily feed. Rebuild it from a downloaded ZIP with:
+
+```bash
+python scripts/import_kaggle_catalog.py path/to/tmdb-movies-dataset.zip --max-movies 25000 --output data/movies_tmdb_kaggle_hosted.csv.gz
+```
+
+The committed subset is approximately 4.4 MiB compressed. A local Windows/Python 3.13.1 check measured approximately 206 MiB peak process working set, 2.1 seconds for catalog loading plus the first filtered recommendation, and 0.061 seconds median for five repeated requests. These measurements cover the core recommender, not hosted Streamlit overhead or concurrent visitors; verify the deployment logs and responsiveness after publishing. See [dataset provenance](docs/data_source.md).
 
 ## Run
 
@@ -69,7 +81,7 @@ Every time you open a new terminal, activate the environment again first (`sourc
 python poc_recommender.py "The Matrix"
 ```
 
-Expected output:
+Example output with the TMDB 5000 fallback catalog (the Kaggle subset produces different scores and results):
 
 ```
 CineSense recommendations for The Matrix:
@@ -103,7 +115,7 @@ When you're done, run `deactivate` to leave the virtual environment.
 
 ## Tests
 
-With pytest installed, run the error recovery tests:
+With pytest installed, run the test suite:
 
 ```bash
 python -m pytest -q
@@ -125,6 +137,7 @@ python -m pytest -q
 - `poc_recommender.py` - core proof of concept
 - `app.py` - minimal Streamlit interface
 - `data/movies_tmdb.csv` - larger catalog with 4,803 movies and plot overviews
+- `data/movies_tmdb_kaggle_hosted.csv.gz` - bundled 25,000-movie Kaggle subset for hosting
 - `data/movies_sample.csv` - small demonstration catalog (30 movies)
 - `scripts/build_tmdb_catalog.py` - reproducibly converts the source ZIP to the included catalog
 - `docs/data_source.md` - source, attribution, and data limitations
