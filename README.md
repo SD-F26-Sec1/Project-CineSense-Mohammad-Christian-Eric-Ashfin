@@ -56,7 +56,7 @@ git lfs install
 git lfs pull
 ```
 
-The application uses `data/movies_tmdb_kaggle.csv.gz`, approximately 182 MB compressed. This snapshot contains 1,537,332 movies. Cast and director are unavailable in this source and remain blank. Some records have incomplete metadata.
+The application uses `data/movies_tmdb_kaggle.csv.gz`, approximately 212 MB compressed. This snapshot contains 1,537,332 movies, including optional TMDB poster paths. Cast and director are unavailable in this source and remain blank. Some records have incomplete metadata.
 
 To refresh it manually, download the ZIP from [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies) and run:
 
@@ -71,6 +71,14 @@ Restart the app after replacing the catalog. The first request builds the TF-IDF
 Connect the course repository and deploy branch `main` with entry point `app.py`. Streamlit Community Cloud supports Git LFS. Confirm that the deployment downloads the full catalog and that its page reports **1,537,332 movies (Kaggle TMDB)**.
 
 The full catalog has been verified locally. Validate memory usage and startup in the hosted deployment before the class demo. See [dataset provenance](docs/data_source.md).
+
+### Movie posters and deployment copies
+
+The Movie title field shows live search suggestions with small poster thumbnails. Choose a title to keep it highlighted in red; editing the search clears that selection. Posters also appear in recommendation details. Missing poster paths use a movie icon or placeholder. Posters load from TMDB's image CDN without an API key and do not affect similarity scores.
+
+When copying this version to a separate deployment repository, include `app.py`, `movie_picker.py`, the entire `movie_picker_frontend/` folder, `movie_search.py`, `posters.py`, `assets/`, `poc_recommender.py`, `scripts/import_kaggle_catalog.py`, `requirements.txt`, and the updated LFS catalog. Prefer syncing the merged commit so the existing streaming-provider code and other files stay together. Run `git lfs pull` before copying the catalog and track it with Git LFS in the destination repository. Deploy `app.py` from the updated branch. No frontend build or Node.js installation is required.
+
+Check the deployed app by searching for **The Matrix**, selecting **The Matrix (1999)**, and requesting recommendations. Verify thumbnails, the red selection highlight, and recommendation posters. If all movies show placeholders, confirm the deployed catalog has a `poster_path` column; copying only the UI files is insufficient.
 
 ## Run
 
