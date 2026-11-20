@@ -61,6 +61,8 @@ The Kaggle catalog uses genres, keywords, and plot overviews. It has no cast or 
 
 ## Host on Streamlit Community Cloud
 
+Open the **Movie title** picker to search and browse compact poster thumbnails beside movie names and years. Choosing a movie closes the menu and highlights the chosen title in red; reopening the menu highlights its row. Search results are capped at 100, so narrow the query to find other titles. There is no separate poster list. Recommendations also show posters. Poster paths come from the Kaggle snapshot and images load from TMDB over HTTPS; missing metadata uses a film icon in the picker and a neutral placeholder in recommendations. Posters require network access, but movie selection and ranking do not depend on images loading. Older catalogs without poster metadata remain supported. Reimport a local full Kaggle catalog to add poster paths if it was generated with an older importer. Streamlit 1.55 or newer is required for the picker to close automatically after selection.
+
 Deploy `app.py` from the branch containing `data/movies_tmdb_kaggle_hosted.csv.gz`, with `requirements.txt` at the repository root. The bundled subset needs no Kaggle account, runtime download, API key, or Git LFS. Reboot an existing deployment after changing catalogs. Confirm the page reports **25,000 movies (Kaggle TMDB hosted subset)**.
 
 The subset contains the 25,000 most-voted movies with nonblank genres and overviews, with numeric movie ID breaking vote-count ties. It is a fixed snapshot, not the complete Kaggle dataset or a daily feed. Rebuild it from a downloaded ZIP with:
@@ -69,7 +71,7 @@ The subset contains the 25,000 most-voted movies with nonblank genres and overvi
 python scripts/import_kaggle_catalog.py path/to/tmdb-movies-dataset.zip --max-movies 25000 --output data/movies_tmdb_kaggle_hosted.csv.gz
 ```
 
-The committed subset is approximately 4.4 MiB compressed. A local Windows/Python 3.13.1 check measured approximately 206 MiB peak process working set, 2.1 seconds for catalog loading plus the first filtered recommendation, and 0.061 seconds median for five repeated requests. These measurements cover the core recommender, not hosted Streamlit overhead or concurrent visitors; verify the deployment logs and responsiveness after publishing. See [dataset provenance](docs/data_source.md).
+The committed subset, including poster paths, is approximately 5.1 MiB compressed. An initial Windows/Python 3.13.1 benchmark before poster metadata was added measured approximately 206 MiB peak process working set, 2.1 seconds for catalog loading plus the first filtered recommendation, and 0.061 seconds median for five repeated requests. These measurements cover the core recommender, not image rendering, hosted Streamlit overhead, or concurrent visitors; verify the deployment logs and responsiveness after publishing. See [dataset provenance](docs/data_source.md).
 
 ## Run
 

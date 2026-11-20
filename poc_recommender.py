@@ -122,6 +122,8 @@ def _validate_catalog(df: pd.DataFrame, source: str) -> pd.DataFrame:
             f"The catalog at {source} contains no rows with a usable title."
         )
     df = df.reset_index(drop=True)
+    if "poster_path" not in df.columns:
+        df["poster_path"] = ""
     if "movie_id" not in df.columns:
         df["movie_id"] = [f"sample:{i}" for i in range(len(df))]
     ids = df["movie_id"].str.strip()
@@ -309,7 +311,7 @@ def recommend(
     best_indices = eligible_indices[order[:limit]]
 
     results = movies.loc[
-        best_indices, ["title", "year", "genres", "movie_id", "keywords", "cast", "director", "overview"]
+        best_indices, ["title", "year", "genres", "movie_id", "keywords", "cast", "director", "overview", "poster_path"]
     ].copy()
 
     results["similarity"] = scores[best_indices].round(3)
