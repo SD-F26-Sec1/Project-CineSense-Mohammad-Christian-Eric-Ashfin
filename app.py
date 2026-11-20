@@ -13,7 +13,12 @@ AC-5  Meaningful labels, headings, text-based scores, and a layout that
       remains readable at 200 % zoom.
 """
 
+import os
+from pathlib import Path
+
 import streamlit as st
+
+from watch_providers import AvailabilityError, country_offers, get_movie_providers, get_regions
 
 from poc_recommender import (
     DATA_FILE,
@@ -28,6 +33,24 @@ from poc_recommender import (
     recommend,
     shared_attributes,
 )
+
+def show_watch_options(movie_id, country, country_name, api_key, access_token):
+    """Show provider names without interrupting movie recommendations."""
+    st.markdown(f"**Where to watch in {country_name}**")
+    try:
+        results = get_movie_providers(movie_id, api_key, access_token)
+        offers, link = country_offers(results, country)
+    except AvailabilityError as exc:
+        st.info(str(exc))
+        return
+    if not offers:
+        st.caption("No availability listed for this movie in this country.")
+    for category, names in offers.items():
+        st.write(f"{category} — {', '.join(names)}")
+    if link:
+        st.link_button("Check viewing options on TMDB", link)
+    st.caption("Availability data from JustWatch via TMDB. Listings may change. Confirm with the provider before subscribing.")
+
 
 # ── Page configuration ────────────────────────────────────────────────
 st.set_page_config(page_title="CineSense", page_icon="🎬")
@@ -119,6 +142,32 @@ with st.expander("🔎 Filter recommendations (optional)", expanded=False):
         help="Include only movies released in or before this year.",
     )
 
+api_key = os.environ.get("TMDB_API_KEY", "")
+access_token = os.environ.get("TMDB_ACCESS_TOKEN", "")
+try:
+    api_key = st.secrets.get("TMDB_API_KEY", api_key)
+    access_token = st.secrets.get("TMDB_ACCESS_TOKEN", access_token)
+except FileNotFoundError:
+    pass
+
+watch_enabled = False
+with st.expander("Where to watch settings", expanded=False):
+    if api_key or access_token:
+        try:
+            regions = get_regions(api_key, access_token)
+            codes = list(regions)
+            country = st.selectbox(
+                "Viewing country", codes,
+                index=codes.index("US") if "US" in codes else 0,
+                format_func=regions.get,
+                help="Availability depends on your country. Choose before requesting recommendations.",
+            )
+            watch_enabled = True
+        except AvailabilityError as exc:
+            st.info(str(exc))
+    else:
+        st.caption("Where to watch is unavailable until the app's TMDB credential is configured.")
+
 # ── Recommendation trigger ────────────────────────────────────────────
 get_recs = st.button("Get Recommendations", type="primary")
 
@@ -187,6 +236,10 @@ if get_recs:
         f"based on **{labels[movie_id]}**:"
     )
 
+    if watch_enabled:
+        st.markdown("**Your selected movie**")
+        show_watch_options(movie_id, country, regions[country], api_key, access_token)
+
     seed = movies[movies["movie_id"] == movie_id].iloc[0]
     field_names = {"genres": "Genres", "keywords": "Keywords",
                       "cast": "Cast", "director": "Director"}
@@ -226,6 +279,9 @@ if get_recs:
                 "guarantee of enjoyment."
             )
 
+            if watch_enabled:
+                show_watch_options(movie["movie_id"], country, regions[country], api_key, access_token)
+
     # ── Fewer-than-five note ──────────────────────────────────────────
     if result_count < 5:
         st.info(
@@ -238,6 +294,9 @@ if get_recs:
 # ── Method & dataset information (always visible) ─────────────────────
 st.divider()
 with st.expander("ℹ️ About CineSense", expanded=False):
+    st.image(str(Path(__file__).parent / "assets" / "tmdb-logo.svg"), width=120)
+    st.caption("This product uses the TMDB API but is not endorsed or certified by TMDB.")
+    st.caption("Streaming availability data provided by JustWatch via TMDB.")
     st.markdown(
         "**How it works:**  \n"
         f"CineSense combines each movie's {feature_description} into a text profile, "
@@ -250,8 +309,7 @@ with st.expander("ℹ️ About CineSense", expanded=False):
         "**Dataset:**  \n"
         f"Currently using the {catalog_name} with "
         f"**{len(movies):,}** movies. "
-        "No API key or personal viewing history "
-        "is used.\n\n"
+        "Recommendations use local metadata. Where to watch uses TMDB with availability supplied by JustWatch.\n\n"
         "**Keyboard navigation:**  \n"
         "All controls — the movie selector, genre and year filters, the "
         "recommendation button, and detail expanders — are reachable "
