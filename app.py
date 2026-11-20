@@ -34,11 +34,23 @@ from poc_recommender import (
     shared_attributes,
 )
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def cached_regions(api_key, access_token):
+    """Cache the supported country list for one hour."""
+    return get_regions(api_key, access_token)
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def cached_providers(movie_id, api_key, access_token):
+    """Cache provider responses to avoid repeat requests on reruns."""
+    return get_movie_providers(movie_id, api_key, access_token)
+
+
 def show_watch_options(movie_id, country, country_name, api_key, access_token):
     """Show provider names without interrupting movie recommendations."""
     st.markdown(f"**Where to watch in {country_name}**")
     try:
-        results = get_movie_providers(movie_id, api_key, access_token)
+        results = cached_providers(movie_id, api_key, access_token)
         offers, link = country_offers(results, country)
     except AvailabilityError as exc:
         st.info(str(exc))
@@ -52,17 +64,14 @@ def show_watch_options(movie_id, country, country_name, api_key, access_token):
     st.caption("Availability data from JustWatch via TMDB. Listings may change. Confirm with the provider before subscribing.")
 
 
-# ── Page configuration ────────────────────────────────────────────────
 st.set_page_config(page_title="CineSense", page_icon="🎬")
 
-# ── AC-5: Meaningful heading ─────────────────────────────────────────
 st.title("🎬 CineSense")
 st.markdown(
     "Choose a movie you like, then press **Get Recommendations** "
     "to see five similar films ranked by content similarity."
 )
 
-# ── Load catalog with AC-1 error recovery ────────────────────────────
 try:
     movies = load_movies()
 except CatalogError:
@@ -74,7 +83,6 @@ except CatalogError:
     )
     st.stop()
 
-# ── AC-5: labeled input / AC-4: keyboard-accessible selectbox ────────
 st.subheader("Select a Movie", anchor="select-movie")
 
 catalog_name = "Kaggle TMDB"
@@ -116,8 +124,7 @@ movie_id = st.selectbox(
     help="Pick the movie you want recommendations for. For Kaggle catalogs, search in the box above first.",
 )
 
-# ── Optional genre and year filters ──────────────────────────────────
-with st.expander("🔎 Filter recommendations (optional)", expanded=False):
+with st.expander("Filter recommendations (optional)", expanded=False):
     selected_genres = st.multiselect(
         "Genres", options=available_genres(), default=[], placeholder="Any genre",
         help="Match any selected genre. Leave empty to include all genres.",
@@ -151,27 +158,40 @@ except FileNotFoundError:
     pass
 
 watch_enabled = False
+country = None
+regions = {}
 with st.expander("Where to watch settings", expanded=False):
-    if api_key or access_token:
+    show_streaming = st.checkbox(
+        "Show streaming availability (optional)",
+        value=False,
+        key="show_streaming_availability",
+        help="Enable to choose a country and request streaming options with recommendations.",
+    )
+
+    if not show_streaming:
+        st.caption("Streaming lookups are off. Check the box above to choose a country.")
+    elif not (api_key or access_token):
+        st.info("Add a TMDB API credential to enable streaming availability.")
+    else:
         try:
-            regions = get_regions(api_key, access_token)
+            regions = cached_regions(api_key, access_token)
             codes = list(regions)
-            country = st.selectbox(
-                "Viewing country", codes,
-                index=codes.index("US") if "US" in codes else 0,
-                format_func=regions.get,
-                help="Availability depends on your country. Choose before requesting recommendations.",
-            )
-            watch_enabled = True
+            if codes:
+                country = st.selectbox(
+                    "Viewing country",
+                    options=codes,
+                    index=codes.index("US") if "US" in codes else 0,
+                    format_func=regions.get,
+                    help="Choose a country to check streaming availability.",
+                )
+                watch_enabled = country is not None
+            else:
+                st.info("TMDB returned no viewing countries.")
         except AvailabilityError as exc:
             st.info(str(exc))
-    else:
-        st.caption("Where to watch is unavailable until the app's TMDB credential is configured.")
 
-# ── Recommendation trigger ────────────────────────────────────────────
 get_recs = st.button("Get Recommendations", type="primary")
 
-# ── AC-3: clear any previous results before attempting a new request ──
 # We use a flag so that stale results from a prior successful run are
 # never displayed alongside or after a new error message.
 if get_recs:
@@ -184,7 +204,6 @@ if get_recs:
         )
         st.stop()
 
-    # ── Run the recommender ───────────────────────────────────────────
     st.divider()
     st.subheader("Recommendations", anchor="recommendations")
 
@@ -196,7 +215,6 @@ if get_recs:
             genres=selected_genres or None,
         )
     except MovieNotFoundError as exc:
-        # AC-2: unknown movie ID — should be very rare with a selectbox,
         # but can happen if the catalog changes between page loads.
         st.error(
             f"**Movie not found:** {exc.title}\n\n"
@@ -205,7 +223,6 @@ if get_recs:
         )
         st.stop()
     except NoEligibleResultsError as exc:
-        # AC-2: no eligible results — actionable hint
         st.info(
             f"**No results found.** {exc}\n\n"
             "You can widen or remove year filters, or change or remove genre filters using the "
@@ -228,7 +245,6 @@ if get_recs:
         )
         st.stop()
 
-    # ── Display results ───────────────────────────────────────────────
     # AC-5: text-based scores and headings; readable at 200 % zoom.
     result_count = len(results)
     st.markdown(
@@ -282,7 +298,6 @@ if get_recs:
             if watch_enabled:
                 show_watch_options(movie["movie_id"], country, regions[country], api_key, access_token)
 
-    # ── Fewer-than-five note ──────────────────────────────────────────
     if result_count < 5:
         st.info(
             f"Only {result_count} recommendation{'s' if result_count != 1 else ''} "
@@ -291,9 +306,8 @@ if get_recs:
             "to see more results."
         )
 
-# ── Method & dataset information (always visible) ─────────────────────
 st.divider()
-with st.expander("ℹ️ About CineSense", expanded=False):
+with st.expander("About CineSense", expanded=False):
     st.image(str(Path(__file__).parent / "assets" / "tmdb-logo.svg"), width=120)
     st.caption("This product uses the TMDB API but is not endorsed or certified by TMDB.")
     st.caption("Streaming availability data provided by JustWatch via TMDB.")
@@ -309,7 +323,7 @@ with st.expander("ℹ️ About CineSense", expanded=False):
         "**Dataset:**  \n"
         f"Currently using the {catalog_name} with "
         f"**{len(movies):,}** movies. "
-        "Recommendations use local metadata. Where to watch uses TMDB with availability supplied by JustWatch.\n\n"
+        "Recommendations use local metadata. Optional streaming lookups use TMDB with availability supplied by JustWatch, and are cached for one hour.\n\n"
         "**Keyboard navigation:**  \n"
         "All controls — the movie selector, genre and year filters, the "
         "recommendation button, and detail expanders — are reachable "
