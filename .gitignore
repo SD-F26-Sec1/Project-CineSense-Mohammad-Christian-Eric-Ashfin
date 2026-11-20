@@ -10,4 +10,3 @@ venv/
 .idea/
 .vscode/
 
-/data/movies_tmdb_kaggle.csv.gz
