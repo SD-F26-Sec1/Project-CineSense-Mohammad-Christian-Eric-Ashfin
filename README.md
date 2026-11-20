@@ -108,6 +108,22 @@ Streamlit opens the page in your browser. It shows the active dataset and movie 
 
 When you're done, run `deactivate` to leave the virtual environment.
 
+## Where to watch
+
+Choose a country under **Where to watch settings**, then request recommendations. CineSense displays subscription, free, ad-supported, rental, and purchase providers for your selected movie and its recommendations. The viewing-options button opens TMDB's watch page.
+
+Availability comes from JustWatch through TMDB. Country listings are cached for one day and each movie's provider response for one hour. Check with the provider before paying, as listings can change.
+
+Create an API credential in [TMDB account settings](https://www.themoviedb.org/settings/api). Save one of the following settings in `.streamlit/secrets.toml`:
+
+```toml
+TMDB_API_KEY = "your-api-key"
+```
+
+Alternatively, use `TMDB_ACCESS_TOKEN = "your-read-access-token"`. Environment variables with the same names are also supported. The secrets file is excluded from Git.
+
+For Streamlit Community Cloud, add the credential through **App settings → Secrets**. Recommendations continue to work when availability is unconfigured or TMDB cannot be reached. API requests use existing TMDB movie IDs.
+
 ## Tests
 
 With pytest installed, run the test suite:
