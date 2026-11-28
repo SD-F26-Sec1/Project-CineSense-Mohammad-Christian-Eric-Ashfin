@@ -1,10 +1,10 @@
 # CineSense Proof of Concept
 
-**Live demo:** [Open CineSense](https://cinesensemovierecommender.streamlit.app/) — hosted from Mohammad’s personal CineSense repository. It will show the larger catalog only after that deployment is updated with this Sprint 1 code.
+**Live demo:** [Open CineSense](https://project-cinesense-mohammad-christian-eric-ashfin-jzjctvqzdkbah.streamlit.app/) — deployed from the course repository. Open it in a browser; no IDE is required.
 
 CineSense is a content-based movie recommender for the CIS 3296 course project. The application uses the full Kaggle TMDB catalog.
 
-The program loads 1,537,332 movies from the Kaggle TMDB snapshot, converts genres, keywords, and plot overviews into TF-IDF vectors, and ranks similar movies with cosine similarity. The full compressed catalog is stored with Git LFS.
+The program loads 1,537,332 movies from the Kaggle TMDB snapshot and ranks similar movies with cosine similarity. Genres, keywords and plot overviews are converted to TF-IDF vectors during an offline build. App startup loads those saved vectors and movie metadata instead of fitting the full catalog again. The compressed catalog, vectors and metadata are stored with Git LFS.
 
 ## Installation
 
@@ -47,7 +47,7 @@ python -m pip install -r requirements.txt
 
 When the environment is active, your prompt starts with `(.venv)`. The first install can take a few minutes.
 
-## Download the catalog
+## Download the catalog and saved index
 
 Install [Git LFS](https://git-lfs.com/), then run these commands in the cloned repository:
 
@@ -64,13 +64,21 @@ To refresh it manually, download the ZIP from [TMDB Movies on Kaggle](https://ww
 python scripts/import_kaggle_catalog.py path/to/tmdb-movies-dataset.zip
 ```
 
-Restart the app after replacing the catalog. The first request builds the TF-IDF index and requires more time and memory than subsequent requests. Updates require a new import and commit.
+After replacing the catalog, rebuild its index before restarting or deploying:
+
+```bash
+python scripts/build_recommendation_index.py
+```
+
+This one-time command can take several minutes and substantial memory on a developer machine. It writes `data/tmdb_vectors.npz`, `data/tmdb_catalog.feather.gz` and `data/tmdb_vectors.json`. Commit all three together with any catalog changes. The metadata retains poster paths from the current catalog.
+
+The app checks catalog, metadata, vector checksums and preprocessing configuration. If the saved files are missing or outdated, it reports a catalog error instead of silently fitting 1.5 million movies on the hosting server. A normal search or server restart does not retrain TF-IDF. Restarting still reloads saved files; extracted arrays and metadata are mapped from disk to limit RAM use. Rebuild after changing the dataset or TF-IDF preprocessing, then restart the app. Small explicit test catalogs are still fitted locally.
 
 ## Host on Streamlit Community Cloud
 
-Connect the course repository and deploy branch `main` with entry point `app.py`. Streamlit Community Cloud supports Git LFS. Confirm that the deployment downloads the full catalog and that its page reports **1,537,332 movies (Kaggle TMDB)**.
+Connect the course repository and deploy branch `main` with entry point `app.py` after merging the hosting changes. Streamlit Community Cloud supports Git LFS. The deployment must download the catalog and both saved binary artifacts. Its page should report **1,537,332 movies (Kaggle TMDB)**. The initial download and extraction can take time, but it does not fit TF-IDF.
 
-The full catalog has been verified locally. Validate memory usage and startup in the hosted deployment before the class demo. See [dataset provenance](docs/data_source.md).
+Test the merged deployment by searching for The Matrix, selecting the 1999 movie and requesting recommendations. The saved-index tests verify matching rankings, retained posters and no fitting on a fresh load. See [dataset provenance](docs/data_source.md).
 
 ### Movie posters and deployment copies
 
@@ -118,7 +126,7 @@ When you're done, run `deactivate` to leave the virtual environment.
 
 ## Where to watch
 
-Choose a country under **Where to watch settings**, then request recommendations. CineSense displays subscription, free, ad-supported, rental, and purchase providers for your selected movie and its recommendations. The viewing-options button opens TMDB's watch page.
+Enable **Show streaming availability (optional)** under **Where to watch settings**, choose a country, then request recommendations. CineSense displays subscription, free, ad-supported, rental, and purchase providers for your selected movie and its recommendations. The viewing-options button opens TMDB's watch page.
 
 Availability comes from JustWatch through TMDB. Country listings are cached for one day and each movie's provider response for one hour. Check with the provider before paying, as listings can change.
 
@@ -130,7 +138,7 @@ TMDB_API_KEY = "your-api-key"
 
 Alternatively, use `TMDB_ACCESS_TOKEN = "your-read-access-token"`. Environment variables with the same names are also supported. The secrets file is excluded from Git.
 
-For Streamlit Community Cloud, add the credential through **App settings → Secrets**. Recommendations continue to work when availability is unconfigured or TMDB cannot be reached. API requests use existing TMDB movie IDs.
+For Streamlit Community Cloud, open the **course app → Manage app → Settings → Secrets** and add the same TOML setting. Secrets belong to each app: deploying the course repo does not copy credentials from the personal app. The message “Add a TMDB API credential to enable streaming availability” means this course app has no credential configured. Use `.streamlit/secrets.toml.example` as a template for local setup; never commit the real secrets file or paste a credential into an issue or PR. Recommendations continue to work when availability is unconfigured or TMDB cannot be reached. API requests use existing TMDB movie IDs.
 
 ## Tests
 
@@ -149,6 +157,8 @@ python -m pytest -q
 | `streamlit: command not found` | Use `python -m streamlit run app.py` with the environment active. |
 | PowerShell: "running scripts is disabled on this system" | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, then activate again. |
 | `ValueError: Movie not found: ...` | The title isn't in the active catalog. Search by title in the app or select a known movie ID. |
+| Catalog error about a missing or outdated prepared index | Run `git lfs pull`. If the catalog or preprocessing changed, run `python scripts/build_recommendation_index.py`, commit the generated artifacts and restart. |
+| Streaming credential message | Configure the TMDB credential in this app's Secrets, or disable the optional availability checkbox. Recommendations need no credential. |
 | `FileNotFoundError` for `requirements.txt` | Your terminal isn't in the project folder. `cd` into it and try again. |
 
 ## Files
@@ -157,6 +167,10 @@ python -m pytest -q
 - `app.py` - minimal Streamlit interface
 - `data/movies_tmdb_kaggle.csv.gz` - full movie catalog tracked by Git LFS
 - `scripts/import_kaggle_catalog.py` - converts the Kaggle archive to the application catalog
+- `scripts/build_recommendation_index.py` - prepares vectors and metadata before deployment
+- `data/tmdb_vectors.npz` and `data/tmdb_catalog.feather.gz` - saved index and metadata tracked by Git LFS
+- `data/tmdb_vectors.json` - data checksums and preprocessing configuration
+- `test_prepared_index.py` - verifies saved-index loading and stale-data recovery
 - `docs/data_source.md` - source, attribution, and data limitations
 - `requirements.txt` - required libraries
 

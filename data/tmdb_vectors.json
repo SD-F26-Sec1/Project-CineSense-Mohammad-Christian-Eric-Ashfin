@@ -1,0 +1,14 @@
+{
+  "config": {
+    "version": 1,
+    "stop_words": "english",
+    "min_df": 3,
+    "dtype": "float32",
+    "norm": "l2"
+  },
+  "catalog_sha256": "cf77ad81dd7f7eceb2aac8436370e917fbe66a4ab52b7107f39e1795749b4dcb",
+  "vectors_sha256": "98dfa3cd6043441c153515312fe16ca5ff91dcf75f61560a2ab366ff8a58934a",
+  "columns": 151631,
+  "rows": 1537332,
+  "metadata_sha256": "eca699e0092f0cfc46e38641b0b833389354beb2894448fc983ae85a87a642ed"
+}
