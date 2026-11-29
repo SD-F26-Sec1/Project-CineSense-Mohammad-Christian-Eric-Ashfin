@@ -176,4 +176,9 @@ python -m pytest -q
 
 The included TMDB data is a historical snapshot, not a live API feed. See [data source notes](docs/data_source.md) before redistributing or expanding it.
 
-Author: Mohammad Ahnaf Shahriar
+Author: 
+Mohammad Ahnaf Shahriar
+Eric Benard Hudson
+Ashfin Rahman
+Christian Koch
+
