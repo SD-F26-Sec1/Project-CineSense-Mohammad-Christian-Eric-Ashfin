@@ -1,15 +1,24 @@
 """Minimal CineSense proof of concept."""
 from pathlib import Path
 import argparse
-from functools import lru_cache
-from random import seed
-import tempfile
 import hashlib
+import gc
+import gzip
+import json
+import shutil
+import tempfile
 import sys
+import zipfile
+from threading import Lock
+from functools import lru_cache
+
 import sklearn
 import joblib
 import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.feather as feather
+from scipy.sparse import csr_matrix
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 DATA_DIR = Path(__file__).parent / "data"
@@ -17,6 +26,61 @@ KAGGLE_CATALOG = DATA_DIR / "movies_tmdb_kaggle.csv.gz"
 DATA_FILE = KAGGLE_CATALOG
 CACHE_DIR = Path(__file__).parent / ".cache"
 CACHE_VERSION = 1
+VECTOR_FILE = DATA_DIR / "tmdb_vectors.npz"
+METADATA_FILE = DATA_DIR / "tmdb_catalog.feather.gz"
+VECTOR_MANIFEST = DATA_DIR / "tmdb_vectors.json"
+INDEX_CONFIG = {"version": 1, "stop_words": "english", "min_df": 3, "dtype": "float32", "norm": "l2"}
+_INDEX_LOCK = Lock()
+
+def file_sha256(path: Path) -> str:
+    """Hash a file without loading it into memory."""
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_prepared_metadata(path: Path, checksum: str) -> pd.DataFrame:
+    """Expand metadata once on disk, then map its strings without a large CSV parse."""
+    directory = Path(tempfile.gettempdir()) / "cinesense-tfidf" / checksum
+    destination = directory / "catalog.feather"
+    with _INDEX_LOCK:
+        if not destination.exists():
+            directory.mkdir(parents=True, exist_ok=True)
+            temporary = destination.with_suffix(".tmp")
+            try:
+                with gzip.open(path, "rb") as source, temporary.open("wb") as target:
+                    shutil.copyfileobj(source, target, length=1024 * 1024)
+                temporary.replace(destination)
+            finally:
+                temporary.unlink(missing_ok=True)
+    table = feather.read_table(destination, memory_map=True)
+    return table.to_pandas(types_mapper=pd.ArrowDtype)
+
+
+def load_prepared_vectors(path: Path, checksum: str):
+    """Map the prepared sparse arrays from disk instead of keeping copies in RAM."""
+    directory = Path(tempfile.gettempdir()) / "cinesense-tfidf" / checksum
+    with _INDEX_LOCK:
+        directory.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(path) as archive:
+            shape = tuple(np.load(archive.open("shape.npy"), allow_pickle=False))
+            for name in ("data.npy", "indices.npy", "indptr.npy"):
+                destination = directory / name
+                if destination.exists() and destination.stat().st_size == archive.getinfo(name).file_size:
+                    continue
+                temporary = destination.with_suffix(".tmp")
+                try:
+                    with archive.open(name) as source, temporary.open("wb") as target:
+                        shutil.copyfileobj(source, target, length=1024 * 1024)
+                    temporary.replace(destination)
+                finally:
+                    temporary.unlink(missing_ok=True)
+    arrays = [np.load(directory / name, mmap_mode="r", allow_pickle=False)
+              for name in ("data.npy", "indices.npy", "indptr.npy")]
+    return csr_matrix(tuple(arrays), shape=shape, copy=False)
+
 # ---------------------------------------------------------------------------
 # Custom exception hierarchy — gives the UI layer enough context to show
 # specific, actionable recovery messages (AC-1 and AC-2).
@@ -123,7 +187,7 @@ def _validate_catalog(df: pd.DataFrame, source: str) -> pd.DataFrame:
     return df.assign(movie_id=ids)
 
 
-def _read_catalog(path: Path | None = None) -> pd.DataFrame:
+def _read_catalog(path: Path | None = None, *, build_features: bool = True) -> pd.DataFrame:
     """Load and validate the movie catalog.
     Parameters
     ----------
@@ -148,7 +212,13 @@ def _read_catalog(path: Path | None = None) -> pd.DataFrame:
             "Run git lfs pull in the repository folder to download the full catalog."
         )
     try:
-        movies = pd.read_csv(source, dtype=str)
+        if source.resolve() == KAGGLE_CATALOG.resolve():
+            chunks = pd.read_csv(
+                source, dtype="string[pyarrow]", keep_default_na=False, chunksize=25000
+            )
+            movies = pd.concat(chunks, ignore_index=True)
+        else:
+            movies = pd.read_csv(source, dtype=str)
     except pd.errors.EmptyDataError as exc:
         raise EmptyCatalogError("The movie catalog contains no rows.") from exc
     except (OSError, UnicodeError, pd.errors.ParserError) as exc:
@@ -157,6 +227,10 @@ def _read_catalog(path: Path | None = None) -> pd.DataFrame:
         ) from exc
     movies = movies.fillna("")
     movies = _validate_catalog(movies, str(source))
+
+    if not build_features:
+        return movies
+
     # Build the combined text-feature column.
     movies["features"] = (
         movies["genres"].str.replace("|", " ", regex=False)
@@ -191,6 +265,42 @@ def _fit_vectors(movies: pd.DataFrame, *, large: bool = False):
 
 @lru_cache(maxsize=1)
 def _catalog_and_vectors():
+    """Prefer the prepared index; otherwise use local disk caching."""
+    if DATA_FILE == KAGGLE_CATALOG and (
+        DATA_FILE.resolve() == (DATA_DIR / "movies_tmdb_kaggle.csv.gz").resolve()
+        or VECTOR_MANIFEST != DATA_DIR / "tmdb_vectors.json"
+        or VECTOR_FILE != DATA_DIR / "tmdb_vectors.npz"
+        or METADATA_FILE != DATA_DIR / "tmdb_catalog.feather.gz"
+    ):
+        try:
+            manifest = json.loads(VECTOR_MANIFEST.read_text(encoding="utf-8"))
+            if not isinstance(manifest, dict) or manifest.get("config") != INDEX_CONFIG:
+                raise ValueError("The index preprocessing configuration has changed.")
+            for field, path in (("catalog_sha256", KAGGLE_CATALOG),
+                                ("vectors_sha256", VECTOR_FILE),
+                                ("metadata_sha256", METADATA_FILE)):
+                if manifest.get(field) != file_sha256(path):
+                    raise ValueError("The prepared index does not match the catalog.")
+            movies = load_prepared_metadata(METADATA_FILE, manifest["metadata_sha256"])
+            if not (_REQUIRED_COLUMNS | {"movie_id", "poster_path"}).issubset(movies.columns):
+                raise ValueError("Prepared metadata is missing required columns.")
+            vectors = load_prepared_vectors(VECTOR_FILE, manifest["vectors_sha256"])
+            if (manifest.get("rows") != len(movies)
+                    or vectors.shape != (len(movies), manifest["columns"])):
+                raise ValueError("Prepared index dimensions do not match the catalog.")
+            gc.collect()
+            pa.default_memory_pool().release_unused()
+        except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as error:
+            raise CatalogError(
+                "The prepared recommendation index is missing or out of date. "
+                "Run git lfs pull. After changing the dataset or preprocessing, "
+                "run python scripts/build_recommendation_index.py and restart the app."
+            ) from error
+        return movies, vectors
+    return _load_disk_cached_catalog()
+
+
+def _load_disk_cached_catalog():
     """Load cached catalog and vectors or rebuild them."""
     if DATA_FILE != KAGGLE_CATALOG or not DATA_FILE.exists():
         movies = _read_catalog()
@@ -232,8 +342,6 @@ def _catalog_and_vectors():
             except OSError:
                 pass
     return movies, vectors
-
-
 
 
 def load_movies(path: Path | None = None) -> pd.DataFrame:
