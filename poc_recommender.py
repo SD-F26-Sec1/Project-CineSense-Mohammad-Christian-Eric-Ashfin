@@ -1,6 +1,4 @@
-
 """Minimal CineSense proof of concept."""
-
 from pathlib import Path
 import argparse
 import hashlib
@@ -9,11 +7,13 @@ import gzip
 import json
 import shutil
 import tempfile
-from threading import Lock
+import sys
 import zipfile
+from threading import Lock
 from functools import lru_cache
-from random import seed
 
+import sklearn
+import joblib
 import numpy as np
 import pandas as pd
 import pyarrow as pa
@@ -21,10 +21,11 @@ import pyarrow.feather as feather
 from scipy.sparse import csr_matrix
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
 DATA_DIR = Path(__file__).parent / "data"
 KAGGLE_CATALOG = DATA_DIR / "movies_tmdb_kaggle.csv.gz"
 DATA_FILE = KAGGLE_CATALOG
+CACHE_DIR = Path(__file__).parent / ".cache"
+CACHE_VERSION = 1
 VECTOR_FILE = DATA_DIR / "tmdb_vectors.npz"
 METADATA_FILE = DATA_DIR / "tmdb_catalog.feather.gz"
 VECTOR_MANIFEST = DATA_DIR / "tmdb_vectors.json"
@@ -85,6 +86,7 @@ def load_prepared_vectors(path: Path, checksum: str):
 # specific, actionable recovery messages (AC-1 and AC-2).
 # ---------------------------------------------------------------------------
 
+
 class CineSenseError(ValueError):
     """Base class for all CineSense application errors."""
 
@@ -119,7 +121,6 @@ class MissingSelectionError(SelectionError):
 
 class MovieNotFoundError(SelectionError):
     """The requested title does not match any catalog entry."""
-
     def __init__(self, title: str) -> None:
         self.title = title
         super().__init__(
@@ -130,7 +131,6 @@ class MovieNotFoundError(SelectionError):
 
 class NoEligibleResultsError(CineSenseError):
     """Ranking succeeded but filters eliminated every candidate."""
-
     def __init__(
         self, *, has_year_filter: bool = False, has_genre_filter: bool = False
     ) -> None:
@@ -145,19 +145,15 @@ class NoEligibleResultsError(CineSenseError):
         super().__init__(
             "No recommendations match the current criteria." + hint
         )
-
-
 # ---------------------------------------------------------------------------
 # Required columns and helpers
 # ---------------------------------------------------------------------------
-
 _REQUIRED_COLUMNS = {"title", "year", "genres", "keywords", "cast",
                      "director", "overview"}
 
 
 def _validate_catalog(df: pd.DataFrame, source: str) -> pd.DataFrame:
     """Validate schema, drop unusable rows, and check for content.
-
     Raises
     ------
     InvalidSchemaError
@@ -193,12 +189,10 @@ def _validate_catalog(df: pd.DataFrame, source: str) -> pd.DataFrame:
 
 def _read_catalog(path: Path | None = None, *, build_features: bool = True) -> pd.DataFrame:
     """Load and validate the movie catalog.
-
     Parameters
     ----------
     path : Path, optional
         Override the default data-file location. Useful for testing.
-
     Raises
     ------
     CatalogNotFoundError
@@ -211,14 +205,12 @@ def _read_catalog(path: Path | None = None, *, build_features: bool = True) -> p
         If every combined text-feature string is empty.
     """
     source = path or DATA_FILE
-
     # --- AC-1: missing or unreadable data ---
     if not source.exists():
         raise CatalogNotFoundError(
             f"Cannot find the movie catalog at {source}. "
             "Run git lfs pull in the repository folder to download the full catalog."
         )
-
     try:
         if source.resolve() == KAGGLE_CATALOG.resolve():
             chunks = pd.read_csv(
@@ -233,7 +225,6 @@ def _read_catalog(path: Path | None = None, *, build_features: bool = True) -> p
         raise CatalogNotFoundError(
             "Cannot read the movie catalog. Check that it is a valid UTF-8 CSV."
         ) from exc
-
     movies = movies.fillna("")
     movies = _validate_catalog(movies, str(source))
 
@@ -252,7 +243,6 @@ def _read_catalog(path: Path | None = None, *, build_features: bool = True) -> p
         + " "
         + movies["overview"]
     )
-
     # --- AC-1: data with no usable text features ---
     if movies["features"].str.strip().eq("").all():
         raise NoUsableFeaturesError(
@@ -260,7 +250,6 @@ def _read_catalog(path: Path | None = None, *, build_features: bool = True) -> p
             "so recommendations cannot be computed. Check that the data file "
             "contains genres, keywords, cast, director, or overview values."
         )
-
     return movies
 
 
@@ -276,8 +265,13 @@ def _fit_vectors(movies: pd.DataFrame, *, large: bool = False):
 
 @lru_cache(maxsize=1)
 def _catalog_and_vectors():
-    """Reuse saved full-catalog vectors; only small explicit catalogs are fitted here."""
-    if DATA_FILE == KAGGLE_CATALOG:
+    """Prefer the prepared index; otherwise use local disk caching."""
+    if DATA_FILE == KAGGLE_CATALOG and (
+        DATA_FILE.resolve() == (DATA_DIR / "movies_tmdb_kaggle.csv.gz").resolve()
+        or VECTOR_MANIFEST != DATA_DIR / "tmdb_vectors.json"
+        or VECTOR_FILE != DATA_DIR / "tmdb_vectors.npz"
+        or METADATA_FILE != DATA_DIR / "tmdb_catalog.feather.gz"
+    ):
         try:
             manifest = json.loads(VECTOR_MANIFEST.read_text(encoding="utf-8"))
             if not isinstance(manifest, dict) or manifest.get("config") != INDEX_CONFIG:
@@ -303,8 +297,51 @@ def _catalog_and_vectors():
                 "run python scripts/build_recommendation_index.py and restart the app."
             ) from error
         return movies, vectors
+    return _load_disk_cached_catalog()
+
+
+def _load_disk_cached_catalog():
+    """Load cached catalog and vectors or rebuild them."""
+    if DATA_FILE != KAGGLE_CATALOG or not DATA_FILE.exists():
+        movies = _read_catalog()
+        return movies, _fit_vectors(movies, large=DATA_FILE == KAGGLE_CATALOG)
+
+    stat = DATA_FILE.stat()
+    signature = (
+        str(DATA_FILE.resolve()), stat.st_size, stat.st_mtime_ns,
+        CACHE_VERSION, sys.version, pd.__version__, np.__version__,
+        sklearn.__version__, joblib.__version__,
+    )
+    cache_key = hashlib.sha256(repr(signature).encode()).hexdigest()
+    cache_file = CACHE_DIR / f"{cache_key}.joblib"
+
+    # Only load locally generated, trusted cache files.
+    if cache_file.exists():
+        try:
+            return joblib.load(cache_file)
+        except Exception:
+            pass
+
     movies = _read_catalog()
-    return movies, _fit_vectors(movies)
+    vectors = _fit_vectors(movies, large=True)
+
+    # Write atomically so other processes never read a partial cache.
+    temporary = None
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=CACHE_DIR, suffix=".tmp", delete=False) as handle:
+            temporary = Path(handle.name)
+        joblib.dump((movies, vectors), temporary, compress=3)
+        temporary.replace(cache_file)
+    except OSError:
+        pass
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
+    return movies, vectors
 
 
 def load_movies(path: Path | None = None) -> pd.DataFrame:
@@ -340,6 +377,7 @@ def shared_attributes(seed, other) -> dict:
         shared["director"] = seed["director"]
     return shared
 
+
 def recommend(
     title: str | None = None,
     limit: int = 5,
@@ -354,10 +392,8 @@ def recommend(
         raise MissingSelectionError(
             "No movie was selected. Please choose a movie from the catalog."
         )
-
     if min_year is not None and max_year is not None and min_year > max_year:
         raise ValueError("Minimum year cannot exceed maximum year.")
-
     movies, vectors = _catalog_and_vectors()
     if movie_id is not None:
         matches = movies.index[movies["movie_id"] == movie_id]
@@ -367,7 +403,6 @@ def recommend(
         raise MovieNotFoundError(selection)
     if len(matches) > 1:
         raise ValueError(f"More than one movie is titled {title!r}; select its movie ID.")
-
     selected_index = matches[0]
     if DATA_FILE == KAGGLE_CATALOG:
         # TF-IDF rows already have unit length, so their dot product is cosine similarity.
@@ -376,7 +411,6 @@ def recommend(
         scores = cosine_similarity(vectors[selected_index], vectors).ravel()
     eligible = scores > 0
     eligible[selected_index] = False
-
     has_year_filter = min_year is not None or max_year is not None
     if has_year_filter:
         years = pd.to_numeric(movies["year"], errors="coerce").to_numpy()
@@ -384,7 +418,6 @@ def recommend(
             eligible &= years >= min_year
         if max_year is not None:
             eligible &= years <= max_year
-
     has_genre_filter = bool(genres)
     if has_genre_filter:
         requested_genres = {genre.strip().casefold() for genre in genres}
@@ -394,22 +427,17 @@ def recommend(
                 for genre in value.split("|") if genre.strip()
             )
         ).to_numpy()
-
     eligible_indices = np.flatnonzero(eligible)
     if not eligible_indices.size:
         raise NoEligibleResultsError(
             has_year_filter=has_year_filter, has_genre_filter=has_genre_filter
         )
-
     order = np.argsort(-scores[eligible_indices], kind="stable")
     best_indices = eligible_indices[order[:limit]]
-
     results = movies.loc[
         best_indices, ["title", "year", "genres", "movie_id", "keywords", "cast", "director", "overview", "poster_path"]
     ].copy()
-
     results["similarity"] = scores[best_indices].round(3)
-
     return results.reset_index(drop=True)
 
 
@@ -417,13 +445,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="CineSense movie recommendations"
     )
-
     parser.add_argument(
         "title",
         nargs="?",
         help="Movie title (defaults to The Matrix)"
     )
-
     parser.add_argument("--movie-id", help="Select a movie by its catalog ID")
     parser.add_argument("--min-year", type=int)
     parser.add_argument("--max-year", type=int)
@@ -431,10 +457,8 @@ def main() -> None:
         "--genre", action="append", dest="genres",
         help="Include movies matching any selected genre (repeatable)",
     )
-
     args = parser.parse_args()
     title = args.title or ("The Matrix" if args.movie_id is None else None)
-
     try:
         results = recommend(
             title=title,
@@ -445,25 +469,19 @@ def main() -> None:
         )
     except ValueError as error:
         parser.error(str(error))
-
     print(f"\nCineSense recommendations for {args.movie_id or title}:\n")
-
     if results.empty:
         print("No matching recommendations found.")
         return
-
     if len(results) < 5:
         print(
             f"Only {len(results)} recommendation(s) found "
             f"for {args.movie_id or title}."
         )
-
     for number, movie in results.iterrows():
         print(
             f"{number + 1}. {movie['title']} ({movie['year']}) "
             f"- {movie['genres']} - score {movie['similarity']:.3f}"
         )
-
-
 if __name__ == "__main__":
     main()

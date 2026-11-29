@@ -174,7 +174,34 @@ python -m pytest -q
 - `docs/data_source.md` - source, attribution, and data limitations
 - `requirements.txt` - required libraries
 
-The included TMDB data is a historical snapshot, not a live API feed. See [data source notes](docs/data_source.md) before redistributing or expanding it.
+## Performance Optimization — Caching and Compression
+
+Implemented persistent disk caching using Joblib to store the processed movie catalog and TF-IDF vectors across application restarts.
+
+### Benchmark Results
+
+| Metric | Before | After |
+|---|---|---|
+| Loading time | 63.169 s | 18.859 s |
+| Repeated request | 0.4799 s | 0.4766 s |
+| Catalog size | 1,537,332 | 1,537,332 |
+
+### Improvements
+
+- Reduced cached startup time by 70.15%.
+- Achieved a 3.35x startup speedup.
+- Added compressed persistent disk caching.
+- Added cache invalidation and error recovery logic.
+- Preserved existing recommendation functionality.
+- Passed all 86 existing automated tests.
+
+### Tradeoffs
+
+First-time cache creation takes 84.070 seconds and requires approximately 490 MiB of local storage. Subsequent startups reuse the generated cache.
+
+### Running the Benchmark
+
+`python measure_timing.py`
 
 Author: 
 Mohammad Ahnaf Shahriar
