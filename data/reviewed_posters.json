@@ -1,0 +1,182 @@
+{
+  "policy": "reviewed-poster-images-v1",
+  "reviewed_at": "2026-11-30",
+  "posters": [
+    {
+      "movie_id": "tmdb:27205",
+      "title": "Inception",
+      "poster_path": "/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg"
+    },
+    {
+      "movie_id": "tmdb:157336",
+      "title": "Interstellar",
+      "poster_path": "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg"
+    },
+    {
+      "movie_id": "tmdb:155",
+      "title": "The Dark Knight",
+      "poster_path": "/qJ2tW6WMUDux911r6m7haRef0WH.jpg"
+    },
+    {
+      "movie_id": "tmdb:671",
+      "title": "Harry Potter and the Philosopher's Stone",
+      "poster_path": "/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg"
+    },
+    {
+      "movie_id": "tmdb:603",
+      "title": "The Matrix",
+      "poster_path": "/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg"
+    },
+    {
+      "movie_id": "tmdb:120",
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
+      "poster_path": "/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg"
+    },
+    {
+      "movie_id": "tmdb:122",
+      "title": "The Lord of the Rings: The Return of the King",
+      "poster_path": "/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg"
+    },
+    {
+      "movie_id": "tmdb:672",
+      "title": "Harry Potter and the Chamber of Secrets",
+      "poster_path": "/sdEOH0992YZ0QSxgXNIGLq1ToUi.jpg"
+    },
+    {
+      "movie_id": "tmdb:121",
+      "title": "The Lord of the Rings: The Two Towers",
+      "poster_path": "/5VTN0pR8gcqV3EPUHHfMGnJYN9L.jpg"
+    },
+    {
+      "movie_id": "tmdb:673",
+      "title": "Harry Potter and the Prisoner of Azkaban",
+      "poster_path": "/aWxwnYoe8p2d2fcxOqtvAtJ72Rw.jpg"
+    },
+    {
+      "movie_id": "tmdb:150540",
+      "title": "Inside Out",
+      "poster_path": "/2H1TmgdfNtsKlU9jKdeNyYL5y8T.jpg"
+    },
+    {
+      "movie_id": "tmdb:674",
+      "title": "Harry Potter and the Goblet of Fire",
+      "poster_path": "/fECBtHlr0RB3foNHDiCBXeg9Bv9.jpg"
+    },
+    {
+      "movie_id": "tmdb:12445",
+      "title": "Harry Potter and the Deathly Hallows: Part 2",
+      "poster_path": "/c54HpQmuwXjHq2C9wmoACjxoom3.jpg"
+    },
+    {
+      "movie_id": "tmdb:11",
+      "title": "Star Wars",
+      "poster_path": "/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg"
+    },
+    {
+      "movie_id": "tmdb:14160",
+      "title": "Up",
+      "poster_path": "/vpbaStTMt8qqXaEgnOR2EE4DNJk.jpg"
+    },
+    {
+      "movie_id": "tmdb:675",
+      "title": "Harry Potter and the Order of the Phoenix",
+      "poster_path": "/5aOyriWkPec0zUDxmHFP9qMmBaj.jpg"
+    },
+    {
+      "movie_id": "tmdb:767",
+      "title": "Harry Potter and the Half-Blood Prince",
+      "poster_path": "/z7uo9zmQdQwU5ZJHFpv2Upl30i1.jpg"
+    },
+    {
+      "movie_id": "tmdb:12",
+      "title": "Finding Nemo",
+      "poster_path": "/ggQ6o8X5984OCh3kZi2UIJQJY5y.jpg"
+    },
+    {
+      "movie_id": "tmdb:12444",
+      "title": "Harry Potter and the Deathly Hallows: Part 1",
+      "poster_path": "/iGoXIpQb7Pot00EEdwpwPajheZ5.jpg"
+    },
+    {
+      "movie_id": "tmdb:354912",
+      "title": "Coco",
+      "poster_path": "/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg"
+    },
+    {
+      "movie_id": "tmdb:10681",
+      "title": "WALL·E",
+      "poster_path": "/hbhFnRzzg6ZDmm8YAmxBnQpQIPh.jpg"
+    },
+    {
+      "movie_id": "tmdb:862",
+      "title": "Toy Story",
+      "poster_path": "/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg"
+    },
+    {
+      "movie_id": "tmdb:9806",
+      "title": "The Incredibles",
+      "poster_path": "/2LqaLgk4Z226KkgPJuiOQ58wvrm.jpg"
+    },
+    {
+      "movie_id": "tmdb:1891",
+      "title": "The Empire Strikes Back",
+      "poster_path": "/nNAeTmF4CtdSgMDplXTDPOpYzsX.jpg"
+    },
+    {
+      "movie_id": "tmdb:808",
+      "title": "Shrek",
+      "poster_path": "/dyhaB19AICF7TO7CK2aD6KfymnQ.jpg"
+    },
+    {
+      "movie_id": "tmdb:2062",
+      "title": "Ratatouille",
+      "poster_path": "/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg"
+    },
+    {
+      "movie_id": "tmdb:109445",
+      "title": "Frozen",
+      "poster_path": "/kgwjIb2JDHRhNk13lmSxiClFjVk.jpg"
+    },
+    {
+      "movie_id": "tmdb:1892",
+      "title": "Return of the Jedi",
+      "poster_path": "/jQYlydvHm3kUix1f8prMucrplhm.jpg"
+    },
+    {
+      "movie_id": "tmdb:10193",
+      "title": "Toy Story 3",
+      "poster_path": "/AbbXspMOwdvwWZgVN0nabZq03Ec.jpg"
+    },
+    {
+      "movie_id": "tmdb:863",
+      "title": "Toy Story 2",
+      "poster_path": "/2MFIhZAW0CVlEQrFyqwa4U6zqJP.jpg"
+    },
+    {
+      "movie_id": "tmdb:809",
+      "title": "Shrek 2",
+      "poster_path": "/2yYP0PQjG8zVqturh1BAqu2Tixl.jpg"
+    },
+    {
+      "movie_id": "tmdb:9502",
+      "title": "Kung Fu Panda",
+      "poster_path": "/wWt4JYXTg5Wr3xBW2phBrMKgp3x.jpg"
+    },
+    {
+      "movie_id": "tmdb:604",
+      "title": "The Matrix Reloaded",
+      "poster_path": "/9TGHDvWrqKBzwDxDodHYXEmOE6J.jpg"
+    },
+    {
+      "movie_id": "tmdb:605",
+      "title": "The Matrix Revolutions",
+      "poster_path": "/qEWiBXJGXK28jGBAm8oFKKTB0WD.jpg"
+    },
+    {
+      "movie_id": "tmdb:624860",
+      "title": "The Matrix Resurrections",
+      "poster_path": "/8c4a8kE7PizaGQQnditMmI1xbRp.jpg"
+    }
+  ],
+  "method": "Visual review of these exact poster images for nudity and sexual activity. Movie age ratings do not control this list."
+}

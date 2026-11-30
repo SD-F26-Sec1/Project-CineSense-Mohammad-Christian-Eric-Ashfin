@@ -142,9 +142,24 @@ For Streamlit Community Cloud, open the **course app → Manage app → Settings
 
 ## Tests
 
-### Classroom mode (enabled by default)
+### Poster safety (enabled by default)
 
-For presentations, the browser app searches and recommends only a limited list
+The full movie catalog is searchable and recommendable, including R-rated movies
+such as The Matrix. Poster safety is independent of movie certification, audience
+ratings and TF-IDF ranking. Only exact image paths in `data/reviewed_posters.json`
+are displayed in search thumbnails, selected previews and recommendations.
+Unreviewed posters use a neutral placeholder while the movie remains available.
+Old selected poster URLs are rechecked before rendering. Missing review data hides
+images rather than allowing unreviewed images. The initial reviewed set contains
+35 posters, including The Matrix series and Harry Potter series. Add an exact
+poster path only after reviewing that image for nudity or sexual activity.
+This is a conservative reviewed-image list, not an automatic nudity classifier.
+An owner can explicitly disable image restrictions with the server environment
+variable `POSTER_SAFETY_MODE=false`; no public UI toggle disables them.
+
+### Optional strict classroom catalog (off by default)
+
+If an owner explicitly sets `CLASSROOM_MODE=true`, the browser app searches and recommends only a limited list
 of TMDB-checked, non-adult movies with known US **G, PG or PG-13** certifications.
 R, NC-17, unrated, inconsistent and unverified titles are excluded. The app shows
 the size of this classroom subset instead of presenting it as the full catalog.

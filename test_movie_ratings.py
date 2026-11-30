@@ -92,7 +92,7 @@ def test_streamlit_keeps_results_and_watchlist_when_ratings_fail(monkeypatch, av
     import movie_picker
     import imdb_ratings
 
-    monkeypatch.setattr(movie_picker, "movie_picker", lambda movies: "tmdb:603")
+    monkeypatch.setattr(movie_picker, "movie_picker", lambda movies, **kwargs: "tmdb:603")
     monkeypatch.setenv("TMDB_API_KEY", "test-key")
     monkeypatch.setenv("CLASSROOM_MODE", "false")
     monkeypatch.setattr(imdb_ratings, "imdb_rating_labels", lambda ids, *args: {

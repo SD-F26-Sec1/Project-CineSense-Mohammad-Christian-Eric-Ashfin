@@ -96,7 +96,8 @@ except CatalogError:
 
 st.subheader("Select a Movie", anchor="select-movie")
 
-classroom_mode = os.environ.get("CLASSROOM_MODE", "true").strip().lower() not in {"false", "0", "off"}
+classroom_mode = os.environ.get("CLASSROOM_MODE", "false").strip().lower() not in {"false", "0", "off"}
+poster_safety = os.environ.get("POSTER_SAFETY_MODE", "true").strip().lower() not in {"false", "0", "off"}
 allowed_ids = classroom_ids() if classroom_mode else None
 if classroom_mode:
     movies = movies.loc[movies["movie_id"].isin(allowed_ids)]
@@ -113,13 +114,15 @@ if classroom_mode:
     if picker_state and picker_state.get("selected") and picker_state["selected"].get("id") not in allowed_ids:
         del st.session_state["poster_picker_state"]
     st.session_state.watchlist = [item for item in st.session_state.watchlist if item["movie_id"] in allowed_ids]
+elif poster_safety:
+    st.caption("Poster safety is on: reviewed posters are shown; other posters use a placeholder. All movies remain available.")
 
 catalog_name = "Kaggle TMDB"
 st.caption(f"Catalog: {len(movies):,} movies ({catalog_name}).")
 st.caption("Source: [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies).")
 st.caption("Data by asaniczka / TMDB, available under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). This product uses the TMDB API but is not endorsed or certified by TMDB.")
 
-movie_id = movie_picker(movies, show_posters=False) if classroom_mode else movie_picker(movies)
+movie_id = movie_picker(movies, show_posters=not classroom_mode, reviewed_only=poster_safety)
 selected = movies.loc[movies["movie_id"] == movie_id, ["title", "year"]]
 labels = {}
 if movie_id is not None and not selected.empty:
@@ -293,7 +296,7 @@ if st.session_state.last_results is not None:
             f"Similarity: {score_pct} %",
             expanded=(rank <= 3),
         ):
-            st.image(poster_source("" if classroom_mode else movie["poster_path"]), width=120,
+            st.image(poster_source("" if classroom_mode else movie["poster_path"], reviewed_only=poster_safety), width=120,
                      caption=f"Poster for {movie['title']}")
             st.markdown(f"**TMDB rating:** {ratings[movie['movie_id']]}")
             st.markdown(f"**IMDb rating (via OMDb):** {imdb_ratings[movie['movie_id']]}")

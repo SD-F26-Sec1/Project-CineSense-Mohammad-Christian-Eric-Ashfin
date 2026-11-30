@@ -67,8 +67,8 @@ def test_classroom_ui_clears_stale_unsafe_results_and_watchlist(monkeypatch):
     safe_ids = classroom_ids()
     assert "tmdb:671" in safe_ids  # first Harry Potter film
     assert "tmdb:603" not in safe_ids  # The Matrix is rated R
-    monkeypatch.delenv("CLASSROOM_MODE", raising=False)
-    def picker(movies, show_posters=True):
+    monkeypatch.setenv("CLASSROOM_MODE", "true")
+    def picker(movies, show_posters=True, reviewed_only=False):
         assert show_posters is False
         assert set(movies.movie_id) <= safe_ids
         return "tmdb:671"
