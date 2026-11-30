@@ -1,0 +1,2635 @@
+{
+  "policy": "US-G-PG-PG13-no-external-posters-v1",
+  "checked_at": "2026-11-30T13:25:42.179115+00:00",
+  "source": "TMDB movie details and US release certifications",
+  "candidate_count": 500,
+  "movies": [
+    {
+      "movie_id": "tmdb:27205",
+      "title": "Inception",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:157336",
+      "title": "Interstellar",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:155",
+      "title": "The Dark Knight",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:19995",
+      "title": "Avatar",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:24428",
+      "title": "The Avengers",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:299536",
+      "title": "Avengers: Infinity War",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:118340",
+      "title": "Guardians of the Galaxy",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:13",
+      "title": "Forrest Gump",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:671",
+      "title": "Harry Potter and the Philosopher's Stone",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1726",
+      "title": "Iron Man",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:299534",
+      "title": "Avengers: Endgame",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:597",
+      "title": "Titanic",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:120",
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:122",
+      "title": "The Lord of the Rings: The Return of the King",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:99861",
+      "title": "Avengers: Age of Ultron",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:271110",
+      "title": "Captain America: Civil War",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:49026",
+      "title": "The Dark Knight Rises",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:68721",
+      "title": "Iron Man 3",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:284054",
+      "title": "Black Panther",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:284052",
+      "title": "Doctor Strange",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:70160",
+      "title": "The Hunger Games",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:315635",
+      "title": "Spider-Man: Homecoming",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:672",
+      "title": "Harry Potter and the Chamber of Secrets",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:283995",
+      "title": "Guardians of the Galaxy Vol. 2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:121",
+      "title": "The Lord of the Rings: The Two Towers",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1771",
+      "title": "Captain America: The First Avenger",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:297761",
+      "title": "Suicide Squad",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:673",
+      "title": "Harry Potter and the Prisoner of Azkaban",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10195",
+      "title": "Thor",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10138",
+      "title": "Iron Man 2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:272",
+      "title": "Batman Begins",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:284053",
+      "title": "Thor: Ragnarok",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:150540",
+      "title": "Inside Out",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:135397",
+      "title": "Jurassic World",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:674",
+      "title": "Harry Potter and the Goblet of Fire",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:22",
+      "title": "Pirates of the Caribbean: The Curse of the Black Pearl",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:12445",
+      "title": "Harry Potter and the Deathly Hallows: Part 2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:11",
+      "title": "Star Wars",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:297762",
+      "title": "Wonder Woman",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:14160",
+      "title": "Up",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:102899",
+      "title": "Ant-Man",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:286217",
+      "title": "The Martian",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:105",
+      "title": "Back to the Future",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:140607",
+      "title": "Star Wars: The Force Awakens",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:634649",
+      "title": "Spider-Man: No Way Home",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:675",
+      "title": "Harry Potter and the Order of the Phoenix",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:767",
+      "title": "Harry Potter and the Half-Blood Prince",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:12",
+      "title": "Finding Nemo",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:259316",
+      "title": "Fantastic Beasts and Where to Find Them",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:12444",
+      "title": "Harry Potter and the Deathly Hallows: Part 1",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:354912",
+      "title": "Coco",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:100402",
+      "title": "Captain America: The Winter Soldier",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:557",
+      "title": "Spider-Man",
+      "adult": false,
+      "certifications": [
+        "PG",
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10681",
+      "title": "WALL\u00b7E",
+      "adult": false,
+      "certifications": [
+        "G",
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:49051",
+      "title": "The Hobbit: An Unexpected Journey",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:585",
+      "title": "Monsters, Inc.",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:862",
+      "title": "Toy Story",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8587",
+      "title": "The Lion King",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:37165",
+      "title": "The Truman Show",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:9806",
+      "title": "The Incredibles",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:329865",
+      "title": "Arrival",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:76338",
+      "title": "Thor: The Dark World",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1930",
+      "title": "The Amazing Spider-Man",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:381288",
+      "title": "Split",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:101299",
+      "title": "The Hunger Games: Catching Fire",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:205596",
+      "title": "The Imitation Game",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:424694",
+      "title": "Bohemian Rhapsody",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:198663",
+      "title": "The Maze Runner",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1891",
+      "title": "The Empire Strikes Back",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:808",
+      "title": "Shrek",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:2062",
+      "title": "Ratatouille",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:313369",
+      "title": "La La Land",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:109445",
+      "title": "Frozen",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:374720",
+      "title": "Dunkirk",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:269149",
+      "title": "Zootopia",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:329",
+      "title": "Jurassic Park",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:129",
+      "title": "Spirited Away",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:321612",
+      "title": "Beauty and the Beast",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:58",
+      "title": "Pirates of the Caribbean: Dead Man's Chest",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:177572",
+      "title": "Big Hero 6",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:75656",
+      "title": "Now You See Me",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:131631",
+      "title": "The Hunger Games: Mockingjay - Part 1",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:335983",
+      "title": "Venom",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1124",
+      "title": "The Prestige",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:6479",
+      "title": "I Am Legend",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:299537",
+      "title": "Captain Marvel",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1892",
+      "title": "Return of the Jedi",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:429617",
+      "title": "Spider-Man: Far From Home",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:37724",
+      "title": "Skyfall",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:49047",
+      "title": "Gravity",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:127585",
+      "title": "X-Men: Days of Future Past",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:333339",
+      "title": "Ready Player One",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:72190",
+      "title": "World War Z",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:640",
+      "title": "Catch Me If You Can",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:330459",
+      "title": "Rogue One: A Star Wars Story",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:181808",
+      "title": "Star Wars: The Last Jedi",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:49521",
+      "title": "Man of Steel",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:20352",
+      "title": "Despicable Me",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:558",
+      "title": "Spider-Man 2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:324857",
+      "title": "Spider-Man: Into the Spider-Verse",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:118",
+      "title": "Charlie and the Chocolate Factory",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10193",
+      "title": "Toy Story 3",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1893",
+      "title": "Star Wars: Episode I - The Phantom Menace",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:285",
+      "title": "Pirates of the Caribbean: At World's End",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10528",
+      "title": "Sherlock Holmes",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:12155",
+      "title": "Alice in Wonderland",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1865",
+      "title": "Pirates of the Caribbean: On Stranger Tides",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:559",
+      "title": "Spider-Man 3",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:447332",
+      "title": "A Quiet Place",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:297802",
+      "title": "Aquaman",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:920",
+      "title": "Cars",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:863",
+      "title": "Toy Story 2",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:607",
+      "title": "Men in Black",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:137113",
+      "title": "Edge of Tomorrow",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:353486",
+      "title": "Jumanji: Welcome to the Jungle",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1895",
+      "title": "Star Wars: Episode III - Revenge of the Sith",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8966",
+      "title": "Twilight",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:62177",
+      "title": "Brave",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:363088",
+      "title": "Ant-Man and the Wasp",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:102651",
+      "title": "Maleficent",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:274870",
+      "title": "Passengers",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:87827",
+      "title": "Life of Pi",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:102382",
+      "title": "The Amazing Spider-Man 2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:425",
+      "title": "Ice Age",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1894",
+      "title": "Star Wars: Episode II - Attack of the Clones",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:141052",
+      "title": "Justice League",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:57158",
+      "title": "The Hobbit: The Desolation of Smaug",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:637",
+      "title": "Life Is Beautiful",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:246655",
+      "title": "X-Men: Apocalypse",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:157350",
+      "title": "Divergent",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10191",
+      "title": "How to Train Your Dragon",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:260513",
+      "title": "Incredibles 2",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:162",
+      "title": "Edward Scissorhands",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:49538",
+      "title": "X-Men: First Class",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:4922",
+      "title": "The Curious Case of Benjamin Button",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:165",
+      "title": "Back to the Future Part II",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:68726",
+      "title": "Pacific Rim",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:131634",
+      "title": "The Hunger Games: Mockingjay - Part 2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:82690",
+      "title": "Wreck-It Ralph",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:64682",
+      "title": "The Great Gatsby",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:277834",
+      "title": "Moana",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:85",
+      "title": "Raiders of the Lost Ark",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:127380",
+      "title": "Finding Dory",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:296096",
+      "title": "Me Before You",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:809",
+      "title": "Shrek 2",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:14161",
+      "title": "2012",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:37799",
+      "title": "The Social Network",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:166426",
+      "title": "Pirates of the Caribbean: Dead Men Tell No Tales",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:546554",
+      "title": "Knives Out",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:350",
+      "title": "The Devil Wears Prada",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1724",
+      "title": "The Incredible Hulk",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:2048",
+      "title": "I, Robot",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:61791",
+      "title": "Rise of the Planet of the Apes",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:161",
+      "title": "Ocean's Eleven",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:745",
+      "title": "The Sixth Sense",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:222935",
+      "title": "The Fault in Our Stars",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:11036",
+      "title": "The Notebook",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:62",
+      "title": "2001: A Space Odyssey",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:49530",
+      "title": "In Time",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:812",
+      "title": "Aladdin",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:490132",
+      "title": "Green Book",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:38757",
+      "title": "Tangled",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8358",
+      "title": "Cast Away",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:36657",
+      "title": "X-Men",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:93456",
+      "title": "Despicable Me 2",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:9502",
+      "title": "Kung Fu Panda",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1858",
+      "title": "Transformers",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:601",
+      "title": "E.T. the Extra-Terrestrial",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8681",
+      "title": "Taken",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:351286",
+      "title": "Jurassic World: Fallen Kingdom",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:119450",
+      "title": "Dawn of the Planet of the Apes",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:207",
+      "title": "Dead Poets Society",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:372058",
+      "title": "Your Name.",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:338952",
+      "title": "Fantastic Beasts: The Crimes of Grindelwald",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:291805",
+      "title": "Now You See Me 2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:771",
+      "title": "Home Alone",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:953",
+      "title": "Madagascar",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:266856",
+      "title": "The Theory of Everything",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:82992",
+      "title": "Fast & Furious 6",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:75612",
+      "title": "Oblivion",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:310",
+      "title": "Bruce Almighty",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:168259",
+      "title": "Furious 7",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:211672",
+      "title": "Minions",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:18",
+      "title": "The Fifth Element",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:62211",
+      "title": "Monsters University",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:51876",
+      "title": "Limitless",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:206647",
+      "title": "Spectre",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:84892",
+      "title": "The Perks of Being a Wallflower",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8844",
+      "title": "Jumanji",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:76600",
+      "title": "Avatar: The Way of Water",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:411",
+      "title": "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:2080",
+      "title": "X-Men Origins: Wolverine",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:58574",
+      "title": "Sherlock Holmes: A Game of Shadows",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:337339",
+      "title": "The Fate of the Furious",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:293167",
+      "title": "Kong: Skull Island",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:196",
+      "title": "Back to the Future Part III",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:41154",
+      "title": "Men in Black 3",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:294254",
+      "title": "Maze Runner: The Scorch Trials",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:787",
+      "title": "Mr. & Mrs. Smith",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:578",
+      "title": "Jaws",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1593",
+      "title": "Night at the Museum",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:262500",
+      "title": "Insurgent",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:453",
+      "title": "A Beautiful Mind",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:508442",
+      "title": "Soul",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:420817",
+      "title": "Aladdin",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:438631",
+      "title": "Dune",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:36658",
+      "title": "X2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:854",
+      "title": "The Mask",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:283366",
+      "title": "Miss Peregrine's Home for Peculiar Children",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:19913",
+      "title": "(500) Days of Summer",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:420818",
+      "title": "The Lion King",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:13475",
+      "title": "Star Trek",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:89",
+      "title": "Indiana Jones and the Last Crusade",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:497698",
+      "title": "Black Widow",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10020",
+      "title": "Beauty and the Beast",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:392044",
+      "title": "Murder on the Orient Express",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:608",
+      "title": "Men in Black II",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:56292",
+      "title": "Mission: Impossible - Ghost Protocol",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:9799",
+      "title": "The Fast and the Furious",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1402",
+      "title": "The Pursuit of Happyness",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:301528",
+      "title": "Toy Story 4",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:950",
+      "title": "Ice Age: The Meltdown",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:399566",
+      "title": "Godzilla vs. Kong",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:330457",
+      "title": "Frozen II",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:181812",
+      "title": "Star Wars: The Rise of Skywalker",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:36668",
+      "title": "X-Men: The Last Stand",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:76170",
+      "title": "The Wolverine",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:381284",
+      "title": "Hidden Figures",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8960",
+      "title": "Hancock",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:82702",
+      "title": "How to Train Your Dragon 2",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10674",
+      "title": "Mulan",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:454626",
+      "title": "Sonic the Hedgehog",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:602",
+      "title": "Independence Day",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:70",
+      "title": "Million Dollar Baby",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:316029",
+      "title": "The Greatest Showman",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:287947",
+      "title": "Shazam!",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:9738",
+      "title": "Fantastic Four",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:577922",
+      "title": "Tenet",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:515001",
+      "title": "Jojo Rabbit",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:4935",
+      "title": "Howl's Moving Castle",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:772",
+      "title": "Home Alone 2: Lost in New York",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:591",
+      "title": "The Da Vinci Code",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:2501",
+      "title": "The Bourne Identity",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:18239",
+      "title": "The Twilight Saga: New Moon",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:568124",
+      "title": "Encanto",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:9741",
+      "title": "Unbreakable",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:54138",
+      "title": "Star Trek Into Darkness",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:414906",
+      "title": "The Batman",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:47971",
+      "title": "xXx: Return of Xander Cage",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:9487",
+      "title": "A Bug's Life",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:337404",
+      "title": "Cruella",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:87",
+      "title": "Indiana Jones and the Temple of Doom",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:9479",
+      "title": "The Nightmare Before Christmas",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:566525",
+      "title": "Shang-Chi and the Legend of the Ten Rings",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:399579",
+      "title": "Alita: Battle Angel",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:124905",
+      "title": "Godzilla",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:50620",
+      "title": "The Twilight Saga: Breaking Dawn - Part 2",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:564",
+      "title": "The Mummy",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:810",
+      "title": "Shrek the Third",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:50619",
+      "title": "The Twilight Saga: Breaking Dawn - Part 1",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:24021",
+      "title": "The Twilight Saga: Eclipse",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:3933",
+      "title": "Corpse Bride",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:177677",
+      "title": "Mission: Impossible - Rogue Nation",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:620",
+      "title": "Ghostbusters",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:954",
+      "title": "Mission: Impossible",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:466282",
+      "title": "To All the Boys I've Loved Before",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:76492",
+      "title": "Hotel Transylvania",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:254128",
+      "title": "San Andreas",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:281338",
+      "title": "War for the Planet of the Apes",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:180",
+      "title": "Minority Report",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:453395",
+      "title": "Doctor Strange in the Multiverse of Madness",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8373",
+      "title": "Transformers: Revenge of the Fallen",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:512200",
+      "title": "Jumanji: The Next Level",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10625",
+      "title": "Mean Girls",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:348350",
+      "title": "Solo: A Star Wars Story",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:87101",
+      "title": "Terminator Genisys",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:464052",
+      "title": "Wonder Woman 1984",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:450465",
+      "title": "Glass",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:537915",
+      "title": "After",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:402900",
+      "title": "Ocean's Eight",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:50646",
+      "title": "Crazy, Stupid, Love.",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:330",
+      "title": "The Lost World: Jurassic Park",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:38356",
+      "title": "Transformers: Dark of the Moon",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:74",
+      "title": "War of the Worlds",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:744",
+      "title": "Top Gun",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:45612",
+      "title": "Source Code",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8355",
+      "title": "Ice Age: Dawn of the Dinosaurs",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:278927",
+      "title": "The Jungle Book",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:328111",
+      "title": "The Secret Life of Pets",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:217",
+      "title": "Indiana Jones and the Kingdom of the Crystal Skull",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:508943",
+      "title": "Luca",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:91314",
+      "title": "Transformers: Age of Extinction",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:315837",
+      "title": "Ghost in the Shell",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:51497",
+      "title": "Fast Five",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:39254",
+      "title": "Real Steel",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:361743",
+      "title": "Top Gun: Maverick",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:50014",
+      "title": "The Help",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:353081",
+      "title": "Mission: Impossible - Fallout",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:58595",
+      "title": "Snow White and the Huntsman",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:524434",
+      "title": "Eternals",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:335797",
+      "title": "Sing",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:435",
+      "title": "The Day After Tomorrow",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:35",
+      "title": "The Simpsons Movie",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:406997",
+      "title": "Wonder",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:4348",
+      "title": "Pride & Prejudice",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:4951",
+      "title": "10 Things I Hate About You",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1979",
+      "title": "Fantastic Four: Rise of the Silver Surfer",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:333371",
+      "title": "10 Cloverfield Lane",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:121856",
+      "title": "Assassin's Creed",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10764",
+      "title": "Quantum of Solace",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:10144",
+      "title": "The Little Mermaid",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:338970",
+      "title": "Tomb Raider",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:254",
+      "title": "King Kong",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:137",
+      "title": "Groundhog Day",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:594",
+      "title": "The Terminal",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:137106",
+      "title": "The Lego Movie",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:128",
+      "title": "Princess Mononoke",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:22538",
+      "title": "Scott Pilgrim vs. the World",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:268",
+      "title": "Batman",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:336843",
+      "title": "Maze Runner: The Death Cure",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:1366",
+      "title": "Rocky",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:2503",
+      "title": "The Bourne Ultimatum",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:8392",
+      "title": "My Neighbor Totoro",
+      "adult": false,
+      "certifications": [
+        "G",
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:49013",
+      "title": "Cars 2",
+      "adult": false,
+      "certifications": [
+        "G"
+      ]
+    },
+    {
+      "movie_id": "tmdb:116745",
+      "title": "The Secret Life of Walter Mitty",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:257344",
+      "title": "Pixels",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    },
+    {
+      "movie_id": "tmdb:57800",
+      "title": "Ice Age: Continental Drift",
+      "adult": false,
+      "certifications": [
+        "PG"
+      ]
+    },
+    {
+      "movie_id": "tmdb:345940",
+      "title": "The Meg",
+      "adult": false,
+      "certifications": [
+        "PG-13"
+      ]
+    }
+  ]
+}

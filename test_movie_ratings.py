@@ -94,6 +94,7 @@ def test_streamlit_keeps_results_and_watchlist_when_ratings_fail(monkeypatch, av
 
     monkeypatch.setattr(movie_picker, "movie_picker", lambda movies: "tmdb:603")
     monkeypatch.setenv("TMDB_API_KEY", "test-key")
+    monkeypatch.setenv("CLASSROOM_MODE", "false")
     monkeypatch.setattr(imdb_ratings, "imdb_rating_labels", lambda ids, *args: {
         movie_id: "8.0/10 (1,000 votes)" if available else "Temporarily unavailable"
         for movie_id in ids})

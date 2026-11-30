@@ -21,6 +21,7 @@ from movie_picker import movie_picker
 from posters import poster_source
 from movie_ratings import rating_labels
 from imdb_ratings import imdb_rating_labels
+from classroom import classroom_ids
 
 from watch_providers import AvailabilityError, country_offers, get_movie_providers, get_regions
 
@@ -95,12 +96,30 @@ except CatalogError:
 
 st.subheader("Select a Movie", anchor="select-movie")
 
+classroom_mode = os.environ.get("CLASSROOM_MODE", "true").strip().lower() not in {"false", "0", "off"}
+allowed_ids = classroom_ids() if classroom_mode else None
+if classroom_mode:
+    movies = movies.loc[movies["movie_id"].isin(allowed_ids)]
+    st.info(f"Classroom mode: {len(movies):,} checked G, PG or PG-13 movies. Unverified titles and external posters are hidden.")
+    if movies.empty:
+        st.warning("The classroom catalog is unavailable. Please contact the app owner.")
+        st.stop()
+    # Drop old results, selections and watchlist entries before they can render.
+    old = st.session_state.last_results
+    if old is not None and (old["movie_id"] not in allowed_ids or
+            not old["results"]["movie_id"].isin(allowed_ids).all()):
+        st.session_state.last_results = None
+    picker_state = st.session_state.get("poster_picker_state")
+    if picker_state and picker_state.get("selected") and picker_state["selected"].get("id") not in allowed_ids:
+        del st.session_state["poster_picker_state"]
+    st.session_state.watchlist = [item for item in st.session_state.watchlist if item["movie_id"] in allowed_ids]
+
 catalog_name = "Kaggle TMDB"
 st.caption(f"Catalog: {len(movies):,} movies ({catalog_name}).")
 st.caption("Source: [TMDB Movies on Kaggle](https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies).")
 st.caption("Data by asaniczka / TMDB, available under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). This product uses the TMDB API but is not endorsed or certified by TMDB.")
 
-movie_id = movie_picker(movies)
+movie_id = movie_picker(movies, show_posters=False) if classroom_mode else movie_picker(movies)
 selected = movies.loc[movies["movie_id"] == movie_id, ["title", "year"]]
 labels = {}
 if movie_id is not None and not selected.empty:
@@ -112,7 +131,7 @@ feature_description = "genres, keywords, and plot text"
 
 with st.expander("Filter recommendations (optional)", expanded=False):
     selected_genres = st.multiselect(
-        "Genres", options=available_genres(), default=[], placeholder="Any genre",
+        "Genres", options=sorted({g for value in movies["genres"] for g in value.split("|") if g}), default=[], placeholder="Any genre",
         help="Match any selected genre. Leave empty to include all genres.",
     )
     col_min, col_max = st.columns(2)
@@ -200,6 +219,7 @@ if get_recs:
             min_year=int(min_year) if min_year is not None else None,
             max_year=int(max_year) if max_year is not None else None,
             genres=selected_genres or None,
+            allowed_movie_ids=allowed_ids,
         )
     except MovieNotFoundError as exc:
         # but can happen if the catalog changes between page loads.
@@ -273,7 +293,7 @@ if st.session_state.last_results is not None:
             f"Similarity: {score_pct} %",
             expanded=(rank <= 3),
         ):
-            st.image(poster_source(movie["poster_path"]), width=120,
+            st.image(poster_source("" if classroom_mode else movie["poster_path"]), width=120,
                      caption=f"Poster for {movie['title']}")
             st.markdown(f"**TMDB rating:** {ratings[movie['movie_id']]}")
             st.markdown(f"**IMDb rating (via OMDb):** {imdb_ratings[movie['movie_id']]}")

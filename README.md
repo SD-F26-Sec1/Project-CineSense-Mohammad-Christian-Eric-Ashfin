@@ -142,6 +142,26 @@ For Streamlit Community Cloud, open the **course app → Manage app → Settings
 
 ## Tests
 
+### Classroom mode (enabled by default)
+
+For presentations, the browser app searches and recommends only a limited list
+of TMDB-checked, non-adult movies with known US **G, PG or PG-13** certifications.
+R, NC-17, unrated, inconsistent and unverified titles are excluded. The app shows
+the size of this classroom subset instead of presenting it as the full catalog.
+All external posters are replaced with neutral placeholders, including search
+thumbnails. Existing results, picker selections and watchlist entries are checked
+before display. Missing policy data blocks browsing rather than exposing the full
+catalog. TF-IDF ranks only permitted candidates before selecting the top results.
+
+This is a conservative demo restriction, not a guarantee that every scene or
+description is suitable for every audience. PG-13 titles can contain mature themes.
+The original dataset and saved vectors are retained. Regenerate the checked list
+with `python scripts/build_classroom_catalog.py` (requires the TMDB credential).
+The bundled list checks 500 catalog candidates; it is not a certification of the
+entire 1.5-million-movie dataset. An app owner can deliberately disable this mode
+by setting the server environment variable `CLASSROOM_MODE=false`. No public UI
+control exposes the unrestricted catalog during the classroom demo.
+
 ### IMDb ratings through OMDb
 
 Recommendations also show **IMDb ratings (via OMDb)** and IMDb vote counts.

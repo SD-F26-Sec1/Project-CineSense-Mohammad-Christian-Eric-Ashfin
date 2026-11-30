@@ -385,6 +385,7 @@ def recommend(
     max_year: int | None = None,
     movie_id: str | None = None,
     genres: list[str] | None = None,
+    allowed_movie_ids: frozenset[str] | None = None,
 ) -> pd.DataFrame:
     """Rank similar movies with inclusive year and any-match genre filters."""
     selection = movie_id if movie_id is not None else title
@@ -404,6 +405,8 @@ def recommend(
     if len(matches) > 1:
         raise ValueError(f"More than one movie is titled {title!r}; select its movie ID.")
     selected_index = matches[0]
+    if allowed_movie_ids is not None and movies.loc[selected_index, "movie_id"] not in allowed_movie_ids:
+        raise MovieNotFoundError(selection)
     if DATA_FILE == KAGGLE_CATALOG:
         # TF-IDF rows already have unit length, so their dot product is cosine similarity.
         scores = (vectors @ vectors[selected_index].T).toarray().ravel()
@@ -411,6 +414,8 @@ def recommend(
         scores = cosine_similarity(vectors[selected_index], vectors).ravel()
     eligible = scores > 0
     eligible[selected_index] = False
+    if allowed_movie_ids is not None:
+        eligible &= movies["movie_id"].isin(allowed_movie_ids).to_numpy(dtype=bool)
     has_year_filter = min_year is not None or max_year is not None
     if has_year_filter:
         years = pd.to_numeric(movies["year"], errors="coerce").to_numpy()

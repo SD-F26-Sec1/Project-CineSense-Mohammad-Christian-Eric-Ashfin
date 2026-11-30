@@ -13,7 +13,7 @@ _component = components.declare_component(
 )
 
 
-def picker_options(query, movies):
+def picker_options(query, movies, show_posters=True):
     """Keep the existing literal title search and enrich only its first 30 matches."""
     matches = find_movie_matches(query, movies)
     if not matches:
@@ -22,17 +22,19 @@ def picker_options(query, movies):
     posters = dict(zip(rows["movie_id"], rows.get("poster_path", [""] * len(rows))))
     return [
         {"label": label, "id": mid,
-         "poster": source if (source := poster_source(posters[mid])).startswith("https://") else ""}
+         "poster": source if show_posters and (source := poster_source(posters[mid])).startswith("https://") else ""}
         for label, mid in matches
     ]
 
 
-def movie_picker(movies):
+def movie_picker(movies, show_posters=True):
     """Render a searchable dropdown; changing the query clears the old selection."""
     state = st.session_state.setdefault(
         "poster_picker_state", {"query": "", "selected": None, "event": None}
     )
-    options = picker_options(state["query"], movies)
+    if not show_posters and state["selected"]:
+        state["selected"] = {**state["selected"], "poster": ""}
+    options = picker_options(state["query"], movies, show_posters=show_posters)
     event = _component(
         query=state["query"], selected=state["selected"], options=options,
         key="poster_movie_picker", default=None,
