@@ -142,6 +142,19 @@ For Streamlit Community Cloud, open the **course app → Manage app → Settings
 
 ## Tests
 
+### IMDb ratings through OMDb
+
+Recommendations also show **IMDb ratings (via OMDb)** and IMDb vote counts.
+Add `OMDB_API_KEY = "your-omdb-api-key"` to the same local or hosted Secrets as
+the existing TMDB credential. Never commit the real key. We use each TMDB movie's
+`imdb_id` to request the exact movie from OMDb, rather than guessing by title.
+The two rating sources share a cached TMDB details request. OMDb responses are
+cached for one day and requested only for the displayed recommendations. The
+free OMDb quota is shared by everyone using the app. Missing IDs, absent ratings,
+network errors or an exhausted quota leave the recommendations usable, with an
+unavailable label in place of the IMDb score. OMDb is independent of IMDb.
+No catalog or TF-IDF rebuild is required.
+
 ### TMDB ratings
 
 Each recommendation shows its **TMDB audience rating out of 10** and vote count.

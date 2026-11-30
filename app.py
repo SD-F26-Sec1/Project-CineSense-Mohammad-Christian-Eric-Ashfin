@@ -20,6 +20,7 @@ import streamlit as st
 from movie_picker import movie_picker
 from posters import poster_source
 from movie_ratings import rating_labels
+from imdb_ratings import imdb_rating_labels
 
 from watch_providers import AvailabilityError, country_offers, get_movie_providers, get_regions
 
@@ -136,9 +137,11 @@ with st.expander("Filter recommendations (optional)", expanded=False):
 
 api_key = os.environ.get("TMDB_API_KEY", "")
 access_token = os.environ.get("TMDB_ACCESS_TOKEN", "")
+omdb_api_key = os.environ.get("OMDB_API_KEY", "")
 try:
     api_key = st.secrets.get("TMDB_API_KEY", api_key)
     access_token = st.secrets.get("TMDB_ACCESS_TOKEN", access_token)
+    omdb_api_key = st.secrets.get("OMDB_API_KEY", omdb_api_key)
 except FileNotFoundError:
     pass
 
@@ -252,8 +255,11 @@ if st.session_state.last_results is not None:
 
     seed = movies[movies["movie_id"] == movie_id].iloc[0]
     ratings = rating_labels(results["movie_id"].tolist(), api_key, access_token)
+    imdb_ratings = imdb_rating_labels(results["movie_id"].tolist(), omdb_api_key, api_key, access_token)
     if not (api_key or access_token):
         st.caption("TMDB ratings need the TMDB credential in this app's Secrets.")
+    if not omdb_api_key:
+        st.caption("IMDb ratings need OMDB_API_KEY in this app's Secrets.")
     field_names = {"genres": "Genres", "keywords": "Keywords",
                       "cast": "Cast", "director": "Director"}
     for rank, (_, movie) in enumerate(results.iterrows(), start=1):
@@ -270,6 +276,7 @@ if st.session_state.last_results is not None:
             st.image(poster_source(movie["poster_path"]), width=120,
                      caption=f"Poster for {movie['title']}")
             st.markdown(f"**TMDB rating:** {ratings[movie['movie_id']]}")
+            st.markdown(f"**IMDb rating (via OMDb):** {imdb_ratings[movie['movie_id']]}")
             st.markdown(
                 f"**Genres:** {genres_display}  \n"
                 f"**Similarity score:** {movie['similarity']:.3f} "
@@ -319,6 +326,7 @@ with st.expander("About CineSense", expanded=False):
     st.image(str(Path(__file__).parent / "assets" / "tmdb-logo.svg"), width=120)
     st.caption("This product uses the TMDB API but is not endorsed or certified by TMDB.")
     st.caption("Streaming availability data provided by JustWatch via TMDB.")
+    st.caption("IMDb ratings supplied by OMDb, an independent service not affiliated with IMDb. Cached for one day.")
     st.markdown(
         "**How it works:**  \n"
         f"CineSense combines each movie's {feature_description} into a text profile, "

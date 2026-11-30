@@ -14,7 +14,9 @@ import watch_providers as providers
 @pytest.fixture(autouse=True)
 def clear_ratings():
     cached_rating = ratings.get_movie_rating
+    ratings.get_movie_details.clear()
     cached_rating.clear()
+    ratings.get_movie_details.clear()
     yield
     cached_rating.clear()
 
@@ -88,9 +90,13 @@ def test_streamlit_keeps_results_and_watchlist_when_ratings_fail(monkeypatch, av
     from pathlib import Path
     from streamlit.testing.v1 import AppTest
     import movie_picker
+    import imdb_ratings
 
     monkeypatch.setattr(movie_picker, "movie_picker", lambda movies: "tmdb:603")
     monkeypatch.setenv("TMDB_API_KEY", "test-key")
+    monkeypatch.setattr(imdb_ratings, "imdb_rating_labels", lambda ids, *args: {
+        movie_id: "8.0/10 (1,000 votes)" if available else "Temporarily unavailable"
+        for movie_id in ids})
     def fetch(*args):
         if not available:
             raise providers.AvailabilityError("network unavailable")
@@ -101,6 +107,8 @@ def test_streamlit_keeps_results_and_watchlist_when_ratings_fail(monkeypatch, av
     assert not app.exception
     rendered = "\n".join(item.value for item in app.markdown)
     assert "TMDB rating:" in rendered
+    assert "IMDb rating (via OMDb):" in rendered
+    assert ("8.0/10 (1,000 votes)" if available else "Temporarily unavailable") in rendered
     assert ("7.5/10 (1,234 votes)" if available else "Temporarily unavailable") in rendered
     next(button for button in app.button if "Add to watchlist" in button.label).click().run()
     assert not app.exception
