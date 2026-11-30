@@ -142,6 +142,17 @@ For Streamlit Community Cloud, open the **course app → Manage app → Settings
 
 ## Tests
 
+### TMDB ratings
+
+Each recommendation shows its **TMDB audience rating out of 10** and vote count.
+These are TMDB scores, not IMDb scores or TF-IDF similarity scores. Ratings use
+the existing `TMDB_API_KEY` or `TMDB_ACCESS_TOKEN` in the app's Secrets, even when
+streaming lookups are switched off. Only the displayed movies are requested,
+with responses cached for one hour. Missing votes display **Not rated**;
+unconfigured credentials or API failures display **Unavailable** or
+**Temporarily unavailable** while recommendations remain usable. No catalog or
+TF-IDF rebuild is needed. Source: [TMDB movie details](https://developer.themoviedb.org/reference/movie-details).
+
 With pytest installed, run the test suite:
 
 ```bash

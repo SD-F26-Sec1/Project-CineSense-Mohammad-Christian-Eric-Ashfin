@@ -19,6 +19,7 @@ from pathlib import Path
 import streamlit as st
 from movie_picker import movie_picker
 from posters import poster_source
+from movie_ratings import rating_labels
 
 from watch_providers import AvailabilityError, country_offers, get_movie_providers, get_regions
 
@@ -250,6 +251,9 @@ if st.session_state.last_results is not None:
         show_watch_options(movie_id, country, regions[country], api_key, access_token)
 
     seed = movies[movies["movie_id"] == movie_id].iloc[0]
+    ratings = rating_labels(results["movie_id"].tolist(), api_key, access_token)
+    if not (api_key or access_token):
+        st.caption("TMDB ratings need the TMDB credential in this app's Secrets.")
     field_names = {"genres": "Genres", "keywords": "Keywords",
                       "cast": "Cast", "director": "Director"}
     for rank, (_, movie) in enumerate(results.iterrows(), start=1):
@@ -265,6 +269,7 @@ if st.session_state.last_results is not None:
         ):
             st.image(poster_source(movie["poster_path"]), width=120,
                      caption=f"Poster for {movie['title']}")
+            st.markdown(f"**TMDB rating:** {ratings[movie['movie_id']]}")
             st.markdown(
                 f"**Genres:** {genres_display}  \n"
                 f"**Similarity score:** {movie['similarity']:.3f} "
@@ -326,7 +331,7 @@ with st.expander("About CineSense", expanded=False):
         "**Dataset:**  \n"
         f"Currently using the {catalog_name} with "
         f"**{len(movies):,}** movies. "
-        "Recommendations use local metadata. Optional streaming lookups use TMDB with availability supplied by JustWatch, and are cached for one hour.\n\n"
+        "Recommendations use local metadata. TMDB audience ratings (out of 10) and vote counts are separate from similarity scores and IMDb ratings. Rating lookups use this app's TMDB credential and are cached for one hour. Optional streaming lookups use TMDB with availability supplied by JustWatch, and are cached for one hour.\n\n"
         "**Keyboard navigation:**  \n"
         "All controls — the movie selector, genre and year filters, the "
         "recommendation button, and detail expanders — are reachable "
